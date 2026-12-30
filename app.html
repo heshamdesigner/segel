@@ -194,7 +194,6 @@ main{padding:14px 0 92px}
           <div class="row" style="gap:8px">
             <button class="btn btn-primary btn-sm" style="flex:1" id="gSaveSchedule">حفظ المعاد</button>
             <button class="btn btn-out btn-sm" style="flex:1" id="gRename">تعديل الاسم</button>
-            <button class="btn btn-danger btn-sm" id="gDelete">حذف</button>
           </div>
         </div>
         <div class="card" style="margin-top:12px">
@@ -203,6 +202,11 @@ main{padding:14px 0 92px}
         </div>
         <div class="section-title"><h3>حضور وغياب <span id="gSessionDate" class="muted" style="font-size:12px"></span></h3><button class="btn btn-sm btn-ghost" id="gScan">امسح</button></div>
         <div class="list" id="gAttendance"></div>
+        <div class="card" style="margin-top:20px;border-color:#F6B9B9;background:#FFF7F7">
+          <h3 style="font-size:15px;color:#B91C1C">منطقة خطر</h3>
+          <p class="hint" style="margin-top:6px">أرشفة المجموعة بتشيلها من الرئيسية. الطلاب وسجل حضورهم ودرجاتهم بيفضلوا في النظام زي ما هما — مفيش حذف نهائي لبيانات.</p>
+          <button class="btn btn-danger btn-sm" style="margin-top:10px" id="gDelete">أرشفة المجموعة</button>
+        </div>
       </section>
 
       <!-- STUDENTS -->
@@ -447,6 +451,7 @@ function groupSessionEnd(g){
   return new Date(d.getTime()+Number(g.duration_minutes||180)*60000);
 }
 function groupById(id){return S.groups.filter(function(g){return g.id===id})[0]}
+function visibleGroups(){return (S.groups||[]).filter(function(g){return !g.archived})}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
 function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3000)}
 function colorFor(id){var s=0;for(var i=0;i<String(id).length;i++)s+=String(id).charCodeAt(i);return PALETTE[s%PALETTE.length]}
@@ -569,7 +574,7 @@ function renderHome(){
   $("#stRest").textContent=AR(Math.max(0,S.students.length-p-a-l));
   var d=new Date();
   $("#todayLabel").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
-  $("#groupsHome").innerHTML=S.groups.map(function(g){
+  $("#groupsHome").innerHTML=visibleGroups().map(function(g){
     var mem=S.students.filter(function(s){return s.group_id===g.id});
     var recs=mem.filter(function(s){return S.today[s.id]});
     var pres=recs.filter(function(s){return S.today[s.id].status!=="absent"}).length;
@@ -609,7 +614,7 @@ function renderStudents(){
 
 /* ---------- student modal ---------- */
 function fillGroups(){
-  $("#groupSelect").innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">—</option>';
+  $("#groupSelect").innerHTML=visibleGroups().map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">—</option>';
 }
 function renderCustomInputs(values){
   values=values||{};
@@ -1059,16 +1064,16 @@ function renderGroups(){
   var js=$("#joinStudent");
   js.innerHTML=S.students.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")||'<option value="">مفيش طلاب</option>';
   var jt=$("#joinTarget");
-  jt.innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
+  jt.innerHTML=visibleGroups().map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
   var cg=$("#chartGroup"), cur=cg.value;
-  cg.innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
+  cg.innerHTML=visibleGroups().map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
   if(cur)cg.value=cur;
   renderGroupPerf(); renderLeaderboard(); renderGroupChart();
 }
 function renderGroupPerf(){
   var box=$("#groupPerf");
   if(!S.groups.length){box.innerHTML='<p class="muted center">مفيش مجموعات — ضيف مجموعة من فوق.</p>';return}
-  box.innerHTML=S.groups.map(function(g){
+  box.innerHTML=visibleGroups().map(function(g){
     var mem=S.students.filter(function(s){return s.group_id===g.id});
     var ids={}; mem.forEach(function(s){ids[s.id]=1});
     var ap=attPct(ids), gp=gradePct(ids);
@@ -1163,6 +1168,8 @@ function renderGroup(){
   }).join("")||'<p class="muted center">مفيش طلاب في المجموعة.</p>';
   $$("#gStudents [data-gqr]").forEach(function(b){b.addEventListener("click",function(){showQr(studentById(b.dataset.gqr))})});
   $$("#gStudents [data-grem]").forEach(function(b){b.addEventListener("click",async function(){
+    var st=studentById(b.dataset.grem);
+    if(!window.confirm("تشيل «"+((st&&st.name)||"الطالب")+"» من المجموعة؟\n\nبياناته وسجل حضوره ودرجاته هيفضلوا في النظام — هو بس هيطلع من المجموعة دي."))return;
     var r=await sb.from("students").update({group_id:null}).eq("id",b.dataset.grem);
     if(r.error){toast(r.error.message);return}
     await loadData(); renderGroup(); renderHome(); toast("اتشال من المجموعة");
@@ -1198,8 +1205,9 @@ function renderGroup(){
 async function runAutoAbsence(){
   if(!S.groups.length)return 0;
   var now=new Date(), added=0;
-  for(var i=0;i<S.groups.length;i++){
-    var g=S.groups[i];
+  var gs=visibleGroups();
+  for(var i=0;i<gs.length;i++){
+    var g=gs[i];
     var end=groupSessionEnd(g); if(!end)continue;
     if(now<end)continue;
     if(now-end>7*24*3600*1000)continue;
@@ -1235,12 +1243,15 @@ $("#gRename").addEventListener("click",async function(){
 });
 $("#gDelete").addEventListener("click",async function(){
   var g=groupById(S.curGroup); if(!g)return;
-  if(!window.confirm("حذف المجموعة «"+g.name+"»؟ الطلاب هيفضلوا في النظام من غير مجموعة."))return;
-  await sb.from("students").update({group_id:null}).eq("group_id",g.id);
-  var r=await sb.from("groups").delete().eq("id",g.id);
+  var mem=S.students.filter(function(s){return s.group_id===g.id});
+  var msg="أرشفة مجموعة «"+g.name+"»؟\n\nاللي هيحصل:\n• المجموعة تختفي من الرئيسية\n• "+AR(mem.length)+" طالب هيفضلوا في النظام من غير مجموعة (بياناتهم وسجل حضورهم ودرجاتهم بتفضل)\n\nمفيش حذف نهائي. عشان تأكد، اكتب اسم المجموعة بالحرف:";
+  var typed=window.prompt(msg,g.name+"");
+  if(typed===null)return;
+  if(typed.trim()!==String(g.name).trim()){ toast("الاسم مش مطابق — مفيش حاجة اتغيرت"); return; }
+  var r=await sb.from("groups").update({archived:true}).eq("id",g.id);
   if(r.error){toast(r.error.message);return}
-  S.groups=S.groups.filter(function(x){return x.id!==g.id});
-  await loadData(); goHome(); renderAll(); toast("اتحذفت المجموعة");
+  g.archived=true;
+  await loadData(); goHome(); renderAll(); toast("اتأرشفت المجموعة — الطلاب زي ما هما");
 });
 $("#gAddStudent").addEventListener("click",function(){
   var g=groupById(S.curGroup);
