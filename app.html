@@ -802,14 +802,14 @@ $("#studentForm").addEventListener("submit",async function(e){
     custom:{}
   };
   (S.fields||[]).forEach(function(x){ var v=fd.get("cf_"+x.key); if(v)payload.custom[x.key]=v; });
+  var g=S.groups.filter(function(x){return x.id===payload.group_id})[0];
+  if(g)payload.center_id=g.center_id;
+  var id=fd.get("id");
   var subNew=Number(fd.get("sub_total")||0);
   var existing=id?studentById(id):null;
   if(existing&&renewMode){ payload.sub_total_sessions=Number(existing.sub_used_sessions||0)+subNew; payload.sub_start=todayISO(); }
   else if(existing){ payload.sub_total_sessions=subNew; }
   else { payload.sub_total_sessions=subNew; payload.sub_start=todayISO(); }
-  var g=S.groups.filter(function(x){return x.id===payload.group_id})[0];
-  if(g)payload.center_id=g.center_id;
-  var id=fd.get("id");
   $("#studentSaveBtn").disabled=true;
   var res;
   if(!isOwner())payload.teacher_id=S.profile.id;
@@ -984,7 +984,7 @@ async function handleCode(raw,source){
   if(!s) return {ok:false,title:"الكود دا مش متسجل عندنا",reason:"مفيش طالب بالكود دا — راجع الكارت أو سجّل الطالب الأول."};
   if(s.qr_active===false) return {ok:false,title:"الطالب دا موقوف عندنا",reason:"الطالب متوقف — شغّله من بيانات الطالب عشان يقدر يسجل حضور (الـQR والكود اليدوي الاتنين مقفولين).",student:s};
   var ss=subState(s);
-  if(ss.expired) return {ok:false,title:"اشتراكه منتهي",reason:"رصيد "+s.name+" "+ss.reason+" — جدد الاشتراك من صفحة الطالب.",student:s};
+  if(ss.expired) return {ok:false,title:"اشتراكه منتهي",reason:s.name+" — "+ss.reason+" — جدد الاشتراك من صفحة الطالب.",student:s};
   var lockMin=Number((S.settings&&S.settings.lock_minutes)||180);
   var prev=S.today[s.id];
   if(prev&&prev.checked_at){
