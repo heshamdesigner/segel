@@ -1418,7 +1418,7 @@ async function renderStudentPage(){
   var present=att.filter(function(a){return a.status==="present"}).length;
   var late=att.filter(function(a){return a.status==="late"}).length;
   var absent=att.filter(function(a){return a.status==="absent"}).length;
-  $("#spAttSummary").textContent="حضر: "+AR(present+late)+" · متأخر: "+AR(late)+" · غاب: "+AR(absent)+" · من "+AR(att.length)+" حصة";
+  $("#spAttSummary").textContent="حضر: "+AR(present)+" · متأخر: "+AR(late)+" · غاب: "+AR(absent)+" · إجمالي "+AR(att.length)+" حصة";
   $("#spChart").innerHTML=sessionChips(att)+
     (att.length?'<div class="list" style="margin-top:10px">'+att.slice(0,8).map(function(a){
       var pill=a.status==="present"?'<span class="pill ok">حاضر</span>':a.status==="late"?'<span class="pill warn">متأخر '+AR(a.minutes_late||0)+' دقيقة</span>':'<span class="pill bad">غايب</span>';
