@@ -99,8 +99,16 @@ main{padding:14px 0 92px}
 .report-box{white-space:pre-wrap;font-size:13px;line-height:1.9;background:#FBFAFF;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:280px;overflow:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}.bottomnav{position:sticky;bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--line)}}
+.chips{display:flex;gap:5px;direction:rtl;justify-content:space-between}
+.chip{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:5px}
+.chip .dot{width:100%;max-width:34px;aspect-ratio:1/1;border-radius:9px;background:#EDE9F5;border:1.5px solid transparent}
+.chip .dot.ok{background:#34D399}
+.chip .dot.warn{background:#F0B44E}
+.chip .dot.bad{background:#F28B8B}
+.chip .dot.none{background:#EDE9F5;border-color:#E2DAF0}
+.chip span{font-size:9.5px;color:var(--muted);white-space:nowrap;overflow:hidden}
 .bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:8px 4px 0;border-bottom:1.5px solid var(--line)}
-.barwrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.barwrap{flex:1 1 0;max-width:44px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .barwrap .bar{width:100%;border-radius:7px 7px 3px 3px;min-height:3px}
 .barwrap span{font-size:10px;color:var(--muted);margin-top:4px}
 .scanres{border-radius:14px;padding:12px;border:1.5px solid var(--line);background:#fff}
@@ -1137,6 +1145,18 @@ function bars(items){
     return '<div class="barwrap"><div class="bar" style="height:'+Math.max(3,Math.round(i.pct))+'%;background:'+(i.tone||"linear-gradient(180deg,#9F67FF,#6D28D9)")+'"></div><span>'+i.label+'</span></div>';
   }).join("")+'</div>';
 }
+function sessionChips(att){
+  var last=(att||[]).slice(0,8).reverse();
+  var out="";
+  for(var i=0;i<8;i++){
+    var a=last[i];
+    var cls=a?(a.status==="present"?"ok":a.status==="late"?"warn":"bad"):"none";
+    var lbl=a?a.session_date.slice(5):"—";
+    var ttl=a?(a.status==="late"?"متأخر "+AR(a.minutes_late||0)+" دقيقة":a.status==="present"?"حاضر":"غايب"):"لسه ماجتش";
+    out+='<div class="chip" title="'+esc(ttl)+'"><div class="dot '+cls+'"></div><span>'+esc(lbl)+'</span></div>';
+  }
+  return '<div class="chips">'+out+'</div>';
+}
 function gradePct(ids){
   var got=0,maxs=0;
   (S.gradesAll||[]).forEach(function(x){
@@ -1398,13 +1418,8 @@ async function renderStudentPage(){
   var present=att.filter(function(a){return a.status==="present"}).length;
   var late=att.filter(function(a){return a.status==="late"}).length;
   var absent=att.filter(function(a){return a.status==="absent"}).length;
-  $("#spAttSummary").textContent="حضر "+AR(present+late)+" · تأخر "+AR(late)+" · غاب "+AR(absent)+" · من "+AR(att.length)+" حصة";
-  var last=att.slice(0,8).reverse();
-  var items=last.map(function(a){
-    return {label:a.session_date.slice(5),pct:a.status==="present"?100:a.status==="late"?65:0,
-      tone:a.status==="late"?"linear-gradient(180deg,#F0B44E,#D97706)":a.status==="absent"?"linear-gradient(180deg,#F28B8B,#DC2626)":"linear-gradient(180deg,#34D399,#059669)"};
-  });
-  $("#spChart").innerHTML=(items.length?bars(items):'<p class="muted">مفيش حضور مسجل.</p>')+
+  $("#spAttSummary").textContent="حضر: "+AR(present+late)+" · متأخر: "+AR(late)+" · غاب: "+AR(absent)+" · من "+AR(att.length)+" حصة";
+  $("#spChart").innerHTML=sessionChips(att)+
     (att.length?'<div class="list" style="margin-top:10px">'+att.slice(0,8).map(function(a){
       var pill=a.status==="present"?'<span class="pill ok">حاضر</span>':a.status==="late"?'<span class="pill warn">متأخر '+AR(a.minutes_late||0)+' دقيقة</span>':'<span class="pill bad">غايب</span>';
       return '<div class="item"><span class="nm"><b>'+esc(a.session_date)+'</b><small>'+esc(a.method==="auto"?"تلقائي":a.manual?"تعديل يدوي":"مسح")+'</small></span>'+pill+'</div>';
