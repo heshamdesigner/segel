@@ -828,7 +828,9 @@ $("#studentForm").addEventListener("submit",async function(e){
   var saved=res.data&&res.data[0];
   $("#studentModal").classList.remove("open");
   await loadData(); renderAll();
-  toast(id?"تم تحديث بيانات الطالب":"تم تسجيل الطالب وتوليد الكارت");
+  var sv=document.querySelector('[data-view="student"]');
+  if(sv&&sv.classList.contains("on")&&spId)renderStudentPage();
+  toast(id?(renewMode?"تم تجديد الاشتراك":"تم تحديث بيانات الطالب"):"تم تسجيل الطالب وتوليد الكارت");
   if(saved&&!id) showQr(saved);
 });
 
