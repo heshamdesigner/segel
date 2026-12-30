@@ -156,199 +156,23 @@ main{padding:14px 0 92px}
   <main>
     <div class="wrap">
       <!-- HOME -->
-      <section class="view on" data-view="home">
-        <div class="row between" style="margin:6px 0 12px">
-          <div><h2 style="font-size:20px" id="homeTitle">النهارده</h2><p class="muted" id="todayLabel">—</p></div>
-          <div class="row" style="gap:6px">
-            <button class="btn btn-primary btn-sm" data-go="scan">امسح كارت</button>
-            <button class="btn btn-out btn-sm hidden" id="goTeachers">المدرسين</button>
-          </div>
-        </div>
-        <div class="stat-grid">
-          <div class="stat ok"><div class="k">حاضر</div><div class="v" id="stPresent">٠</div></div>
-          <div class="stat bad"><div class="k">غايب</div><div class="v" id="stAbsent">٠</div></div>
-          <div class="stat warn"><div class="k">متأخر</div><div class="v" id="stLate">٠</div></div>
-          <div class="stat"><div class="k">لسه</div><div class="v" id="stRest">٠</div></div>
-        </div>
-        <div class="row" style="gap:8px;margin-top:12px">
-          <button class="btn btn-out btn-sm" style="flex:1" id="addStudentBtn">+ تسجيل طالب جديد</button>
-          <button class="btn btn-ghost btn-sm" style="flex:1" data-go="reports">التقارير</button>
-        </div>
-        <div class="section-title"><h3>تنبيهات</h3></div>
-        <div id="alertsBox"></div>
-        <div class="section-title"><h3>المجموعات</h3><button class="btn btn-sm btn-ghost" id="refreshBtn">تحديث</button></div>
-        <div class="list" id="groupsHome"></div>
-        <div class="card" style="margin-top:12px">
-          <div class="row" style="gap:8px">
-            <input id="newGroupName" placeholder="اسم المجموعة الجديدة">
-            <button class="btn btn-primary btn-sm" id="homeAddGroup">+</button>
-          </div>
-        </div>
-      </section>
 
       <!-- GROUP DETAIL -->
-      <section class="view" data-view="group">
-        <div class="row between" style="margin:6px 0 12px">
-          <div><h2 style="font-size:20px" id="gTitle">—</h2><p class="muted" id="gSub">—</p></div>
-          <button class="btn btn-ghost btn-sm" id="gBack">رجوع</button>
-        </div>
-        <div class="card">
-          <h3 style="font-size:15px">معاد المجموعة</h3>
-          <div class="row" style="gap:8px;margin-top:8px">
-            <select id="gDay" style="flex:1"></select>
-            <input id="gTime" type="time" style="flex:1">
-          </div>
-          <div class="field" style="margin-top:8px"><label>مدة الحصة (دقيقة)</label><input id="gDuration" type="number" min="30" step="15" value="180"></div>
-          <div class="field"><label>اشتراك المجموعة (جنيه في الشهر)</label><input id="gFee" type="number" min="0" step="50" value="0"><div class="hint">بيتطبق على كل طالب في المجموعة</div></div>
-          <div class="row" style="gap:8px">
-            <button class="btn btn-primary btn-sm" style="flex:1" id="gSaveSchedule">حفظ المعاد</button>
-            <button class="btn btn-out btn-sm" style="flex:1" id="gRename">تعديل الاسم</button>
-          </div>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <div class="row between"><h3 style="font-size:15px">طلاب المجموعة</h3><button class="btn btn-sm btn-ghost" id="gAddStudent">+ طالب</button></div>
-          <input id="gSearch" placeholder="ابحث بالاسم أو الكود أو رقم التليفون" style="margin-top:10px">
-          <div class="list" id="gStudents"></div>
-        </div>
-        <div class="section-title"><h3>حضور وغياب <span id="gSessionDate" class="muted" style="font-size:12px"></span></h3><button class="btn btn-sm btn-ghost" id="gScan">امسح</button></div>
-        <div class="list" id="gAttendance"></div>
-        <div class="card" style="margin-top:20px;border-color:#F6B9B9;background:#FFF7F7">
-          <h3 style="font-size:15px;color:#B91C1C">منطقة خطر</h3>
-          <p class="hint" style="margin-top:6px">أرشفة المجموعة بتشيلها من الرئيسية. الطلاب وسجل حضورهم ودرجاتهم بيفضلوا في النظام زي ما هما — مفيش حذف نهائي لبيانات.</p>
-          <button class="btn btn-danger btn-sm" style="margin-top:10px" id="gDelete">أرشفة المجموعة</button>
-        </div>
-      </section>
 
       <!-- STUDENTS -->
-      <section class="view" data-view="students">
-        <div class="row between" style="margin:6px 0 10px">
-          <h2 style="font-size:20px">الطلاب</h2>
-          <button class="btn btn-primary btn-sm" id="addStudentBtn2">+ طالب</button>
-        </div>
-        <input id="studentSearch" placeholder="دوّر بالاسم أو رقم ولي الأمر" style="margin-bottom:10px">
-        <div class="list" id="studentsList"></div>
-      </section>
 
       <!-- SCAN -->
-      <section class="view" data-view="scan">
-        <h2 style="font-size:20px;margin:6px 0 10px">مسح كارت الطالب</h2>
-        <div class="card">
-          <div class="scan-area" id="scanArea"><div id="qrReader"></div></div>
-          <div class="row" style="margin-top:10px;gap:8px">
-            <button class="btn btn-primary btn-sm" style="flex:1" id="scanStart">شغّل الكاميرا</button>
-            <button class="btn btn-out btn-sm" style="flex:1" id="scanStop">قفّل</button>
-          </div>
-          <label style="margin-top:14px">أو اكتب كود الطالب</label>
-          <div class="row" style="gap:8px">
-            <input id="manualCode" placeholder="كود الكارت">
-            <button class="btn btn-ghost btn-sm" id="manualBtn">تسجيل</button>
-          </div>
-          <div id="scanResult" style="margin-top:12px"></div>
-        </div>
-      </section>
 
       <!-- REPORTS -->
-      <section class="view" data-view="reports">
-        <h2 style="font-size:20px;margin:6px 0 10px">تقرير الطالب</h2>
-        <div class="card">
-          <div class="field"><label>دوّر على الطالب</label><input id="repSearch" placeholder="الاسم أو الكود أو رقم التليفون"></div>
-          <div class="field"><label>اختار الطالب</label><select id="reportStudent"></select></div>
-          <div class="row" style="gap:8px">
-            <button class="btn btn-outline btn-sm btn-out" style="flex:1" id="buildReport">اعرض التقرير</button>
-            <button class="btn btn-primary btn-sm" style="flex:1" id="sendWa">ابعت على واتساب</button>
-          </div>
-          <div class="report-box" id="reportBox" style="margin-top:12px">اختار طالب واضغط «اعرض التقرير».</div>
-          <div id="reportChart" style="margin-top:12px"></div>
-          <p class="hint">الزرار بيفتح واتساب على رقم ولي الأمر المتسجل بالرسالة جاهزة، وإنت اللي بتدوس إرسال.</p>
-        </div>
-      </section>
 
       <!-- WORK -->
-      <section class="view" data-view="work">
-        <h2 style="font-size:20px;margin:6px 0 10px">الواجب والدرجات</h2>
-        <div class="card">
-          <div class="field"><label>الطالب</label><select id="workStudent"></select></div>
-          <div class="row" style="gap:8px">
-            <div class="field" style="flex:1"><label>النوع</label><select id="workKind"><option value="homework">واجب</option><option value="exam">امتحان</option></select></div>
-            <div class="field" style="flex:1"><label>التاريخ</label><input id="workDate" type="date"></div>
-          </div>
-          <div class="field"><label>العنوان</label><input id="workTitle" placeholder="مثال: واجب الدرس ٣"></div>
-          <div class="row" style="gap:8px">
-            <div class="field" style="flex:1"><label>الدرجة</label><input id="workScore" type="number" min="0" step="0.5" placeholder="اتسابت فاضية = لسه"></div>
-            <div class="field" style="flex:1"><label>من</label><input id="workMax" type="number" min="1" value="20"></div>
-          </div>
-          <button class="btn btn-primary btn-sm btn-block" id="saveWork">حفظ</button>
-        </div>
-        <div class="section-title"><h3>سجل الطالب</h3></div>
-        <div class="list" id="workList"></div>
-      </section>
 
       <!-- GROUPS -->
-      <section class="view" data-view="groups">
-        <h2 style="font-size:20px;margin:6px 0 10px">المجموعات ولوحة الشرف</h2>
-        <div class="card">
-          <h3 style="font-size:15px">سنتر جديد</h3>
-          <div class="row" style="gap:8px;margin-top:8px">
-            <input id="centerName" placeholder="اسم السنتر">
-            <button class="btn btn-out btn-sm" id="addCenter">+</button>
-          </div>
-          <div class="section-title"><h3 style="font-size:15px">مجموعة جديدة</h3></div>
-          <div class="field"><label>اسم المجموعة</label><input id="groupName" placeholder="مثال: ٢ ثانوي — سبت وثلت"></div>
-          <div class="field"><label>السنتر</label><select id="groupCenter"></select></div>
-          <button class="btn btn-primary btn-sm btn-block" id="addGroup">إضافة المجموعة</button>
-          <div class="section-title"><h3 style="font-size:15px">ضم طالب لمجموعة</h3></div>
-          <div class="row" style="gap:8px">
-            <select id="joinStudent" style="flex:1"></select>
-            <select id="joinTarget" style="flex:1"></select>
-            <button class="btn btn-ghost btn-sm" id="joinGroup">ضم</button>
-          </div>
-        </div>
-        <div class="section-title"><h3>أداء المجموعات</h3></div>
-        <div id="groupPerf"></div>
-        <div class="section-title"><h3>لوحة الشرف</h3></div>
-        <input id="lbSearch" placeholder="ابحث بالاسم أو الكود أو رقم التليفون" style="margin-bottom:10px">
-        <div class="list" id="leaderBoard"></div>
-        <div class="section-title"><h3>حضور المجموعة — آخر ٨ حصص</h3></div>
-        <select id="chartGroup" style="margin-bottom:10px"></select>
-        <div class="card" id="groupChart"></div>
-      </section>
 
       <!-- STUDENT PAGE -->
-      <section class="view" data-view="student">
-        <div class="row between" style="margin:6px 0 12px">
-          <div><h2 style="font-size:20px" id="spTitle">—</h2><p class="muted" id="spSub">—</p></div>
-          <button class="btn btn-ghost btn-sm" id="spBack">رجوع</button>
-        </div>
-        <div class="row" style="gap:8px;margin-bottom:12px">
-          <button class="btn btn-out btn-sm" style="flex:1" id="spEdit">تعديل البيانات</button>
-          <button class="btn btn-ghost btn-sm" style="flex:1" id="spQr">الـQR والكود</button>
-          <button class="btn btn-danger btn-sm" id="spToggle">وقف الطالب</button>
-        </div>
-        <div class="card">
-          <h3 style="font-size:15px">الحضور</h3>
-          <div id="spAttSummary" class="muted" style="margin-top:6px">—</div>
-          <div id="spChart" style="margin-top:10px"></div>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <h3 style="font-size:15px">الواجبات والدرجات</h3>
-          <div class="list" id="spGrades" style="margin-top:8px"></div>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <div class="row between"><h3 style="font-size:15px">الاشتراك</h3><button class="btn btn-sm btn-primary" id="spRenew">تجديد</button></div>
-          <div id="spSub" class="muted" style="margin-top:6px">—</div>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <h3 style="font-size:15px">المدفوعات</h3>
-          <div id="spPay" class="muted" style="margin-top:6px">—</div>
-        </div>
-        <div class="card" style="margin-top:12px">
-          <h3 style="font-size:15px">بيانات الطالب</h3>
-          <div id="spInfo" class="muted" style="margin-top:6px">—</div>
-        </div>
-      </section>
 
       <!-- MORE -->
-      <section class="view" data-view="more">
+      <section class="view on" data-view="more">
         <h2 style="font-size:20px;margin:6px 0 10px">المزيد</h2>
         <div class="card hidden" id="teachersCard" style="margin-bottom:12px;margin-top:4px">
           <div class="row between"><h3 style="font-size:16px">المدرسين</h3><span class="muted" id="teachersCount"></span></div>
@@ -364,12 +188,7 @@ main{padding:14px 0 92px}
           <p class="hint" style="margin-top:6px">بتنزّل ملف فيه كل حاجة: الطلاب، المجموعات، الحضور، الواجبات والدرجات، المدفوعات، المدرسين. احفظه على جهازك أو جوجل درايف — خطة قاعدة البيانات المجانية مفيهاش نسخ تلقائي.</p>
           <button class="btn btn-out btn-sm btn-block" style="margin-top:10px" id="exportBtn">تصدير نسخة احتياطية (JSON)</button>
         </div>
-        <div class="card" style="margin-bottom:12px">
-          <div class="row" style="gap:8px">
-            <button class="btn btn-out btn-sm" style="flex:1" data-go="work">📝 الواجب والدرجات</button>
-            <button class="btn btn-out btn-sm" style="flex:1" data-go="groups">🏆 المجموعات ولوحة الشرف</button>
-          </div>
-        </div>
+        
         <div class="card" style="margin-bottom:12px">
           <div class="row between"><h3 style="font-size:16px">المدفوعات</h3><span class="muted" id="payPeriod"></span></div>
           <input id="paySearch" placeholder="ابحث بالاسم أو الكود أو رقم التليفون" style="margin-top:10px">
@@ -400,13 +219,7 @@ main{padding:14px 0 92px}
     </div>
   </main>
 
-  <nav class="bottomnav" id="bottomNav">
-    <button data-go="home" class="on"><span class="ic">🏠</span>الرئيسية</button>
-    <button data-go="students"><span class="ic">👥</span>الطلاب</button>
-    <button data-go="scan"><span class="ic">📷</span>مسح</button>
-    <button data-go="reports"><span class="ic">📄</span>تقارير</button>
-    <button data-go="more"><span class="ic">⋯</span>المزيد</button>
-  </nav>
+  
 </div>
 
 <!-- student modal -->
@@ -510,6 +323,9 @@ var SB_URL="https://dbtgbnfvmsghtxzwkydi.supabase.co";
 var SB_KEY="sb_publishable_OK9OX-JZAaBnPshd71iUzg_lomZGbaO";
 var APP_URL="https://heshamdesigner.github.io/segel/app.html";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var __shimIds=['addCenter', 'addGroup', 'addStudentBtn', 'addStudentBtn2', 'alertsBox', 'buildReport', 'centerName', 'chartGroup', 'gAddStudent', 'gAttendance', 'gBack', 'gDay', 'gDelete', 'gDuration', 'gFee', 'gRename', 'gSaveSchedule', 'gScan', 'gSearch', 'gSessionDate', 'gStudents', 'gSub', 'gTime', 'gTitle', 'goTeachers', 'groupCenter', 'groupChart', 'groupName', 'groupPerf', 'groupsHome', 'homeAddGroup', 'homeTitle', 'joinGroup', 'joinStudent', 'joinTarget', 'lbSearch', 'leaderBoard', 'manualBtn', 'manualCode', 'newGroupName', 'refreshBtn', 'repSearch', 'reportBox', 'reportChart', 'reportStudent', 'saveWork', 'scanArea', 'scanResult', 'scanStart', 'scanStop', 'sendWa', 'spAttSummary', 'spBack', 'spChart', 'spEdit', 'spGrades', 'spInfo', 'spPay', 'spQr', 'spRenew', 'spSub', 'spTitle', 'spToggle', 'stAbsent', 'stLate', 'stPresent', 'stRest', 'studentSearch', 'studentsList', 'todayLabel', 'workDate', 'workKind', 'workList', 'workMax', 'workScore', 'workStudent', 'workTitle'];
+__shimIds.forEach(function(id){ if(!document.getElementById(id)){ var d=document.createElement("div"); d.id=id; d.style.display="none"; document.body.appendChild(d);} });
+
 var AR=function(n){try{return Number(n).toLocaleString("ar-EG")}catch(e){return String(n)}};
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -698,7 +514,7 @@ $$("[data-close]").forEach(function(b){b.addEventListener("click",function(){ $(
 $$(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("open")})});
 
 /* ---------- render ---------- */
-function renderAll(){ renderHome(); renderStudents(); renderReportSelect(); renderMore(); renderWork(); renderGroups(); if(S.curGroup&&groupById(S.curGroup)) renderGroup(); }
+function renderAll(){ renderMore(); }
 
 function renderHome(){
   var p=0,a=0,l=0;
@@ -854,7 +670,7 @@ $("#studentForm").addEventListener("submit",async function(e){
 });
 
 /* ---------- QR + student card ---------- */
-function qrText(code){ return APP_URL+"?s="+code; }
+function qrText(code){ return normCode(code); }
 var CARD_NOTE="عند تسجيل الحضور ادي الـQR للمسؤول عشان يسجل حضورك، لو معملتش كده حضورك مش بيتسجل";
 var cardStudent=null;
 function qrMatrix(code){ var q=qrcode(0,"M"); q.addData(qrText(code)); q.make(); return q; }
@@ -913,7 +729,6 @@ function cardText(s){
   var l=[];
   l.push("كارت حضور "+s.name);
   l.push("الكود: "+fmtCode(s.code));
-  l.push("لينك التسجيل: "+qrText(s.code));
   l.push("");
   l.push(CARD_NOTE);
   return l.join("\n");

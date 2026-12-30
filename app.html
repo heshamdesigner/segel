@@ -257,6 +257,13 @@ main{padding:14px 0 92px}
             <button class="btn btn-outline btn-sm btn-out" style="flex:1" id="buildReport">اعرض التقرير</button>
             <button class="btn btn-primary btn-sm" style="flex:1" id="sendWa">ابعت على واتساب</button>
           </div>
+          <div class="section-title"><h3 style="font-size:14px">رسالة الترحيب في تقرير واتساب</h3></div>
+          <textarea id="myGreeting" rows="2" placeholder="السلام عليكم ورحمة الله وبركاته، إزاي حضرتك عامل إيه"></textarea>
+          <div class="row" style="gap:8px;margin-top:8px">
+            <button class="btn btn-primary btn-sm" style="flex:1" id="saveGreeting">حفظ التحية</button>
+            <button class="btn btn-ghost btn-sm" style="flex:1" id="resetGreeting">رجّع الافتراضي</button>
+          </div>
+          <p class="hint">التحية دي خاصة بيك إنت — بتتكتب أول التقرير اللي بيتبعت لولي الأمر.</p>
           <div class="report-box" id="reportBox" style="margin-top:12px">اختار طالب واضغط «اعرض التقرير».</div>
           <div id="reportChart" style="margin-top:12px"></div>
           <p class="hint">الزرار بيفتح واتساب على رقم ولي الأمر المتسجل بالرسالة جاهزة، وإنت اللي بتدوس إرسال.</p>
@@ -650,7 +657,7 @@ $$("[data-go]").forEach(function(b){
     $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go===v)});
     window.scrollTo({top:0,behavior:"smooth"});
     if(v==="students") renderStudents();
-    if(v==="reports") renderReportSelect();
+    if(v==="reports"){ renderReportSelect(); fillGreeting(); }
     if(v==="more") renderMore();
     if(v==="work") renderWork();
     if(v==="group") renderGroup();
@@ -818,7 +825,7 @@ $("#studentForm").addEventListener("submit",async function(e){
 });
 
 /* ---------- QR + student card ---------- */
-function qrText(code){ return APP_URL+"?s="+code; }
+function qrText(code){ return normCode(code); }
 var CARD_NOTE="عند تسجيل الحضور ادي الـQR للمسؤول عشان يسجل حضورك، لو معملتش كده حضورك مش بيتسجل";
 var cardStudent=null;
 function qrMatrix(code){ var q=qrcode(0,"M"); q.addData(qrText(code)); q.make(); return q; }
@@ -877,7 +884,6 @@ function cardText(s){
   var l=[];
   l.push("كارت حضور "+s.name);
   l.push("الكود: "+fmtCode(s.code));
-  l.push("لينك التسجيل: "+qrText(s.code));
   l.push("");
   l.push(CARD_NOTE);
   return l.join("\n");
@@ -1050,7 +1056,7 @@ async function buildReportText(id){
     return max?Math.round(got/max*100):null;
   }
   var hwPct=pct(hw), exPct=pct(ex);
-  var greet=(S.settings&&S.settings.report_greeting)||DEFAULT_GREETING;
+  var greet=(S.profile&&S.profile.greeting)||(S.settings&&S.settings.report_greeting)||DEFAULT_GREETING;
   var kidLine=s.gender==="female"?"هذا تقرير ابنة حضراتكم":"هذا تقرير ابن حضراتكم";
   var lines=[];
   lines.push(greet);
@@ -1067,6 +1073,22 @@ async function buildReportText(id){
   if(center)lines.push(""); if(center)lines.push("— "+center);
   return {text:lines.join("\n"),phone:s.parent_phone,name:s.name};
 }
+function fillGreeting(){
+  var g=(S.profile&&S.profile.greeting)||"";
+  $("#myGreeting").value=g||DEFAULT_GREETING;
+}
+$("#saveGreeting").addEventListener("click",async function(){
+  var v=($("#myGreeting").value||"").trim();
+  if(!v){toast("اكتب التحية الأول");return}
+  var r=await sb.from("profiles").update({greeting:v}).eq("id",S.profile.id);
+  if(r.error){toast(r.error.message);return}
+  S.profile.greeting=v; toast("اتحفظت التحية");
+});
+$("#resetGreeting").addEventListener("click",async function(){
+  var r=await sb.from("profiles").update({greeting:null}).eq("id",S.profile.id);
+  if(r.error){toast(r.error.message);return}
+  S.profile.greeting=null; fillGreeting(); toast("رجعت التحية الافتراضية");
+});
 $("#buildReport").addEventListener("click",async function(){
   var id=$("#reportStudent").value;
   $("#reportBox").textContent="بيتحسب…";
