@@ -285,6 +285,7 @@ main{padding:14px 0 92px}
           <h3 style="font-size:16px">إعدادات</h3>
           <div class="field" style="margin-top:10px"><label>كود الدعوة للمدرسين والمساعدين</label><div class="row"><input id="inviteCode" readonly><button class="btn btn-ghost btn-sm" id="copyInvite">نسخ</button></div></div>
           <div class="field"><label>ميعاد بداية الحصة (لحساب التأخير)</label><input id="sessionTime" type="time"></div>
+          <div class="field"><label>قفل الكود بعد التسجيل (بالدقايق)</label><input id="lockMinutes" type="number" min="5" step="5" value="180"><div class="hint">الكود مايتسجلش بيه تاني قبل ما المدة دي تخلص — الافتراضي ٣ ساعات</div></div>
           <div class="field"><label>تحية رسالة الواتساب</label><input id="greeting"></div>
           <button class="btn btn-primary btn-sm" id="saveSettings">حفظ الإعدادات</button>
           <div class="section-title"><h3>حقول إضافية للطلاب</h3></div>
@@ -758,6 +759,7 @@ async function markAttendance(studentId,method){
 /* ---------- scanner ---------- */
 var scanner=null, scanRunning=false, scanLog={};
 function timeStr(iso){ try{return new Date(iso).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""} }
+function leftTxt(ms){ var m=Math.max(1,Math.ceil(ms/60000)); if(m<60)return AR(m)+" دقيقة"; var h=Math.floor(m/60), r=m%60; return AR(h)+" ساعة"+(r?" و"+AR(r)+" دقيقة":""); }
 async function handleCode(raw,source){
   var code=String(raw||"").trim();
   try{ var u=new URL(code); var p=u.searchParams.get("s"); if(p)code=p; }catch(e){}
@@ -765,9 +767,12 @@ async function handleCode(raw,source){
   var s=S.students.filter(function(x){return x.code===code})[0];
   if(!s) return {ok:false,title:"الكود دا مش متسجل عندنا",reason:"مفيش طالب بالكود دا — راجع الكارت أو سجّل الطالب الأول."};
   if(s.qr_active===false) return {ok:false,title:"الكارت دا متوقف عندنا",reason:"الـQR متوقف من الإدارة — شغّله من بيانات الطالب.",student:s};
-  var now=Date.now();
-  if(scanLog[s.id]&&now-scanLog[s.id]<60000) return {ok:false,title:"الكود دا حد لسه داخل بيه",reason:"الكود دا اتستخدم قبل ثواني باسم "+s.name+".",student:s};
-  if(S.today[s.id]) return {ok:false,title:"كان متسجل بالفعل",reason:"حضور "+s.name+" اتسجل النهارده"+(S.today[s.id].checked_at?" الساعة "+timeStr(S.today[s.id].checked_at):"")+".",student:s};
+  var lockMin=Number((S.settings&&S.settings.lock_minutes)||180);
+  var prev=S.today[s.id];
+  if(prev&&prev.checked_at){
+    var left=new Date(prev.checked_at).getTime()+lockMin*60000-Date.now();
+    if(left>0) return {ok:false,title:"الكود دا حد لسه داخل بيه",reason:"اتسجل الساعة "+timeStr(prev.checked_at)+" باسم "+s.name+" — فاضل "+leftTxt(left)+" ويقدر يتسجل تاني.",student:s};
+  }
   var rec=await markAttendance(s.id,source||"qr");
   if(!rec) return {ok:false,title:"مشكلة في التسجيل",reason:"الاتصال بالسيرفر فشل — حاول تاني.",student:s};
   scanLog[s.id]=Date.now();
@@ -1088,6 +1093,7 @@ async function renderMore(){
     if(S.settings){
       $("#inviteCode").value=S.settings.invite_code||"";
       $("#sessionTime").value=S.settings.session_time||"18:00";
+      $("#lockMinutes").value=S.settings.lock_minutes||180;
       $("#greeting").value=S.settings.report_greeting||DEFAULT_GREETING;
     }
     renderFields();
@@ -1098,10 +1104,10 @@ $("#copyInvite").addEventListener("click",function(){
   try{ navigator.clipboard.writeText(v); toast("اتنسخ") }catch(e){ toast(v) }
 });
 $("#saveSettings").addEventListener("click",async function(){
-  var payload={session_time:$("#sessionTime").value||"18:00",report_greeting:$("#greeting").value||DEFAULT_GREETING};
+  var payload={session_time:$("#sessionTime").value||"18:00",report_greeting:$("#greeting").value||DEFAULT_GREETING,lock_minutes:Number($("#lockMinutes").value||180)};
   var r=await sb.from("app_settings").update(payload).eq("id",1);
   if(r.error){toast(r.error.message);return}
-  if(S.settings){S.settings.session_time=payload.session_time;S.settings.report_greeting=payload.report_greeting;}
+  if(S.settings){S.settings.session_time=payload.session_time;S.settings.report_greeting=payload.report_greeting;S.settings.lock_minutes=payload.lock_minutes;}
   toast("اتحفظت الإعدادات");
 });
 function renderFields(){
