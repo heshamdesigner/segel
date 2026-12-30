@@ -650,9 +650,11 @@ function buildCard(s){
   x.fillStyle="#F5F0FF"; x.fillRect(ox-22,oy-22,size+44,size+44);
   x.fillStyle="#2A1740";
   for(var r=0;r<n;r++)for(var k=0;k<n;k++){ if(q.isDark(r,k)){ x.fillRect(Math.round(ox+k*cell),Math.round(oy+r*cell),Math.ceil(cell),Math.ceil(cell)); } }
-  x.fillStyle="#6D28D9"; x.font="bold 32px monospace"; x.fillText("كود: "+s.code,W/2,oy+size+78);
+  x.fillStyle="#6B5B85"; x.font="22px sans-serif"; x.fillText("الكود الاحتياطي",W/2,oy+size+58);
+  x.direction="ltr"; x.fillStyle="#6D28D9"; x.font="bold 34px monospace"; x.fillText(s.code,W/2,oy+size+104);
+  x.direction="rtl";
   x.fillStyle="#4B3A66"; x.font="23px sans-serif";
-  wrapText(x,CARD_NOTE,W/2,oy+size+148,W-150,36);
+  wrapText(x,CARD_NOTE,W/2,oy+size+168,W-150,36);
   return c;
 }
 function dl(blob,name){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1500); }
