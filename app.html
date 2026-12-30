@@ -103,6 +103,13 @@ main{padding:14px 0 92px}
 .barwrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
 .barwrap .bar{width:100%;border-radius:7px 7px 3px 3px;min-height:3px}
 .barwrap span{font-size:10px;color:var(--muted);margin-top:4px}
+.scanres{border-radius:14px;padding:12px;border:1.5px solid var(--line);background:#fff}
+.scanres.ok{background:#ECFDF3;border-color:#9BE3B6}
+.scanres.bad{background:#FFF1F1;border-color:#F6B9B9}
+@keyframes okflash{0%{box-shadow:0 0 0 0 rgba(16,185,129,.55)}100%{box-shadow:0 0 0 22px rgba(16,185,129,0)}}
+@keyframes badflash{0%{box-shadow:0 0 0 0 rgba(220,38,38,.55)}100%{box-shadow:0 0 0 22px rgba(220,38,38,0)}}
+.scan-area.okflash{animation:okflash .9s ease-out;border-color:#34D399!important}
+.scan-area.badflash{animation:badflash .9s ease-out;border-color:#F87171!important}
 </style>
 </head>
 <body>
@@ -306,6 +313,18 @@ main{padding:14px 0 92px}
   <div class="sheet">
     <div class="grab"></div>
     <div class="row between"><h3 id="studentModalTitle">تسجيل طالب جديد</h3><button class="x" data-close="studentModal">✕</button></div>
+    <div id="editQrBox" class="hidden" style="margin-bottom:14px">
+      <div class="qrbox"><div id="editQrHolder"></div><b id="editQrName" style="display:block;margin-top:8px"></b><span class="muted" id="editQrCode"></span></div>
+      <div class="row" style="gap:8px;margin-top:10px">
+        <button type="button" class="btn btn-sm btn-out" style="flex:1" id="edWaStudent">واتساب الطالب</button>
+        <button type="button" class="btn btn-sm btn-out" style="flex:1" id="edWaParent">واتساب ولي الأمر</button>
+      </div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <button type="button" class="btn btn-sm btn-ghost" style="flex:1" id="edPng">تحميل الصورة</button>
+        <button type="button" class="btn btn-sm btn-ghost" style="flex:1" id="edPdf">تحميل PDF</button>
+        <button type="button" class="btn btn-sm btn-danger" style="flex:1" id="toggleQr">وقف الـQR</button>
+      </div>
+    </div>
     <form id="studentForm" style="margin-top:12px">
       <input type="hidden" name="id">
       <div class="field"><label>الاسم *</label><input name="name" required></div>
@@ -333,8 +352,15 @@ main{padding:14px 0 92px}
     <div class="grab"></div>
     <div class="row between"><h3>كارت الطالب</h3><button class="x" data-close="qrModal">✕</button></div>
     <div class="qrbox" style="margin-top:10px"><div id="qrHolder"></div><b id="qrName" style="display:block;margin-top:8px"></b><span class="muted" id="qrCode"></span></div>
-    <p class="hint center">اطبع الكارت وسلّمه للطالب — كل مرة يتصوّر فيها يتسجل حضوره.</p>
-    <button class="btn btn-out btn-block" style="margin-top:10px" id="printQr">طباعة الكارت</button>
+    <div class="row" style="gap:8px;margin-top:10px">
+      <button class="btn btn-sm btn-out" style="flex:1" id="qrWaStudent">واتساب الطالب</button>
+      <button class="btn btn-sm btn-out" style="flex:1" id="qrWaParent">واتساب ولي الأمر</button>
+    </div>
+    <div class="row" style="gap:8px;margin-top:8px">
+      <button class="btn btn-sm btn-ghost" style="flex:1" id="qrPng">تحميل الصورة</button>
+      <button class="btn btn-sm btn-ghost" style="flex:1" id="qrPdf">تحميل PDF</button>
+      <button class="btn btn-sm btn-ghost" style="flex:1" id="printQr">طباعة</button>
+    </div>
   </div>
 </div>
 
@@ -523,6 +549,7 @@ function renderStudents(){
   $("#studentsList").innerHTML=list.map(function(s){
     var r=S.today[s.id];
     var st=r?(r.status==="present"?'<span class="pill ok">حاضر</span>':r.status==="late"?'<span class="pill warn">متأخر</span>':'<span class="pill bad">غايب</span>'):'<span class="pill gray">—</span>';
+    if(s.qr_active===false)st='<span class="pill bad">QR متوقف</span>';
     return '<div class="item" data-student="'+s.id+'"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
       '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · ولي الأمر: '+esc(s.parent_phone||"—")+'</small></span>'+st+'</div>';
   }).join("")||'<p class="muted center">مفيش نتايج.</p>';
@@ -555,6 +582,7 @@ function openStudent(id){
     if(s.group_id)f.group_id.value=s.group_id;
   }
   renderCustomInputs(s?s.custom:{});
+  renderEditQr(s||null);
   $("#studentModal").classList.add("open");
 }
 $("#addStudentBtn").addEventListener("click",function(){openStudent(null)});
@@ -593,23 +621,120 @@ $("#studentForm").addEventListener("submit",async function(e){
   if(saved&&!id) showQr(saved);
 });
 
-/* ---------- QR ---------- */
+/* ---------- QR + student card ---------- */
 function qrText(code){ return APP_URL+"?s="+code; }
+var CARD_NOTE="عند تسجيل الحضور ادي الـQR للمسؤول عشان يسجل حضورك، لو معملتش كده حضورك مش بيتسجل";
+var cardStudent=null;
+function qrMatrix(code){ var q=qrcode(0,"M"); q.addData(qrText(code)); q.make(); return q; }
+function qrSvg(code){ return qrMatrix(code).createSvgTag({cellSize:5,margin:2}); }
+function wrapText(ctx,text,x,y,maxW,lh){
+  var words=String(text).split(" "),line="",lines=[];
+  for(var i=0;i<words.length;i++){ var t=line?line+" "+words[i]:words[i]; if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=words[i]} else line=t; }
+  if(line)lines.push(line);
+  lines.forEach(function(l,i){ctx.fillText(l,x,y+i*lh)});
+  return lines.length;
+}
+function buildCard(s){
+  var W=820,H=1180,c=document.createElement("canvas"); c.width=W; c.height=H;
+  var x=c.getContext("2d");
+  x.direction="rtl"; x.textAlign="center";
+  x.fillStyle="#fff"; x.fillRect(0,0,W,H);
+  var g=x.createLinearGradient(0,0,W,190); g.addColorStop(0,"#6D28D9"); g.addColorStop(1,"#9F67FF");
+  x.fillStyle=g; x.fillRect(0,0,W,190);
+  x.fillStyle="#fff"; x.font="bold 54px sans-serif"; x.fillText("QR لتسجيل الحضور",W/2,108);
+  x.font="25px sans-serif"; x.fillStyle="rgba(255,255,255,.88)"; x.fillText("سِجل — نظام حضور الطلاب",W/2,156);
+  x.fillStyle="#2A1740"; x.font="bold 46px sans-serif"; x.fillText(s.name,W/2,285);
+  var grp=groupName(s.group_id); if(grp){x.fillStyle="#6B5B85"; x.font="26px sans-serif"; x.fillText(grp,W/2,332);}
+  var q=qrMatrix(s.code),n=q.getModuleCount(),size=520,cell=size/n,ox=(W-size)/2,oy=380;
+  x.fillStyle="#F5F0FF"; x.fillRect(ox-22,oy-22,size+44,size+44);
+  x.fillStyle="#2A1740";
+  for(var r=0;r<n;r++)for(var k=0;k<n;k++){ if(q.isDark(r,k)){ x.fillRect(Math.round(ox+k*cell),Math.round(oy+r*cell),Math.ceil(cell),Math.ceil(cell)); } }
+  x.fillStyle="#6D28D9"; x.font="bold 32px monospace"; x.fillText("كود: "+s.code,W/2,oy+size+78);
+  x.fillStyle="#4B3A66"; x.font="23px sans-serif";
+  wrapText(x,CARD_NOTE,W/2,oy+size+148,W-150,36);
+  return c;
+}
+function dl(blob,name){ var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(function(){URL.revokeObjectURL(a.href); a.remove();},1500); }
+function b64bytes(b64){ var bin=atob(b64),u=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i); return u; }
+function buildPdf(c){
+  var jpg=c.toDataURL("image/jpeg",0.92).split(",")[1], img=b64bytes(jpg);
+  var wPt=595, hPt=Math.round(595*c.height/c.width);
+  var enc=new TextEncoder(), parts=[], pos=0, off=[];
+  function put(d){ var u=(typeof d==="string")?enc.encode(d):d; parts.push(u); pos+=u.length; }
+  put("%PDF-1.4\n");
+  off[1]=pos; put("1 0 obj\n<</Type/Catalog/Pages 2 0 R>>\nendobj\n");
+  off[2]=pos; put("2 0 obj\n<</Type/Pages/Kids[3 0 R]/Count 1>>\nendobj\n");
+  off[3]=pos; put("3 0 obj\n<</Type/Page/Parent 2 0 R/MediaBox[0 0 "+wPt+" "+hPt+"]/Resources<</XObject<</Im0 4 0 R>>>>/Contents 5 0 R>>\nendobj\n");
+  off[4]=pos; put("4 0 obj\n<</Type/XObject/Subtype/Image/Width "+c.width+"/Height "+c.height+"/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length "+img.length+">>\nstream\n"); put(img); put("\nendstream\nendobj\n");
+  var cont="q "+wPt+" 0 0 "+hPt+" 0 0 cm /Im0 Do Q";
+  off[5]=pos; put("5 0 obj\n<</Length "+cont.length+">>\nstream\n"+cont+"\nendstream\nendobj\n");
+  var xref=pos, xr="xref\n0 6\n0000000000 65535 f \n";
+  for(var i=1;i<=5;i++) xr+=String(off[i]).padStart(10,"0")+" 00000 n \n";
+  put(xr+"trailer\n<</Size 6/Root 1 0 R>>\nstartxref\n"+xref+"\n%%EOF");
+  var total=0; parts.forEach(function(p){total+=p.length});
+  var out=new Uint8Array(total), o=0; parts.forEach(function(p){out.set(p,o); o+=p.length;});
+  return new Blob([out],{type:"application/pdf"});
+}
+function cardText(s){
+  var l=[];
+  l.push("كارت حضور "+s.name);
+  l.push("الكود: "+s.code);
+  l.push("لينك التسجيل: "+qrText(s.code));
+  l.push("");
+  l.push(CARD_NOTE);
+  return l.join("\n");
+}
+function openWa(phone,text){
+  var p=waPhone(phone);
+  if(!p){toast("مفيش رقم متسجل للطالب دا");return}
+  window.open("https://wa.me/"+p+"?text="+encodeURIComponent(text),"_blank");
+  toast("واتساب فتح بالرسالة — دوس إرسال");
+}
+function wireCard(s){
+  cardStudent=s;
+  var st=$("#qrWaStudent"), sp=$("#qrWaParent"), ed=$("#edWaStudent"), ep=$("#edWaParent");
+  if(st) st.onclick=function(){openWa(s.phone,cardText(s))};
+  if(sp) sp.onclick=function(){openWa(s.parent_phone,cardText(s))};
+  if(ed) ed.onclick=function(){openWa(s.phone,cardText(s))};
+  if(ep) ep.onclick=function(){openWa(s.parent_phone,cardText(s))};
+  var png=function(){buildCard(s).toBlob(function(b){dl(b,"card-"+s.code+".png")},"image/png")};
+  var pdf=function(){dl(buildPdf(buildCard(s)),"card-"+s.code+".pdf")};
+  if($("#qrPng"))$("#qrPng").onclick=png;
+  if($("#qrPdf"))$("#qrPdf").onclick=pdf;
+  if($("#edPng"))$("#edPng").onclick=png;
+  if($("#edPdf"))$("#edPdf").onclick=pdf;
+}
 function showQr(s){
-  $("#qrHolder").innerHTML="";
-  try{
-    var qr=qrcode(0,"M"); qr.addData(qrText(s.code)); qr.make();
-    $("#qrHolder").innerHTML=qr.createSvgTag({cellSize:5,margin:2});
-  }catch(e){ $("#qrHolder").textContent="QR error"; }
+  $("#qrHolder").innerHTML=qrSvg(s.code);
   $("#qrName").textContent=s.name;
   $("#qrCode").textContent="كود: "+s.code;
   $("#qrModal").classList.add("open");
+  wireCard(s);
   $("#printQr").onclick=function(){
     var w=window.open("","_blank");
     if(!w){toast("المتصفح منع فتح نافذة الطباعة");return}
-    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كارت '+esc(s.name)+'</title><style>body{font-family:sans-serif;text-align:center;padding:40px}svg{width:280px;height:280px}h2{margin:10px 0 0}p{color:#666}</style></head><body><div>'+$("#qrHolder").innerHTML+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(groupName(s.group_id))+'</p><script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كارت '+esc(s.name)+'</title><style>body{font-family:sans-serif;text-align:center;padding:30px}h1{font-size:26px;color:#6D28D9;margin:0 0 6px}svg{width:300px;height:300px}.c{font-family:monospace;font-size:16px;color:#6D28D9;font-weight:700;margin-top:6px}p{color:#4B3A66;font-size:13px;max-width:340px;margin:12px auto}</style></head><body><h1>QR لتسجيل الحضور</h1><div>'+qrSvg(s.code)+'</div><div class="c">كود: '+esc(s.code)+'</div><h2 style="margin:10px 0 0">'+esc(s.name)+'</h2><p>'+esc(CARD_NOTE)+'</p><script>window.onload=function(){window.print()}<\/script></body></html>');
     w.document.close();
   };
+}
+function renderEditQr(s){
+  var box=$("#editQrBox");
+  if(!s){box.classList.add("hidden");cardStudent=null;return}
+  box.classList.remove("hidden");
+  $("#editQrHolder").innerHTML=qrSvg(s.code);
+  $("#editQrName").textContent=s.name;
+  $("#editQrCode").textContent="كود: "+s.code+" · "+(s.qr_active===false?"الـQR متوقف":"الـQR شغال");
+  var b=$("#toggleQr");
+  b.textContent=s.qr_active===false?"شغّل الـQR":"وقف الـQR";
+  b.className="btn btn-sm "+(s.qr_active===false?"btn-ghost":"btn-danger");
+  b.onclick=async function(){
+    var nv=!(s.qr_active!==false);
+    var r=await sb.from("students").update({qr_active:nv}).eq("id",s.id);
+    if(r.error){toast(r.error.message);return}
+    s.qr_active=nv;
+    renderEditQr(s); renderStudents(); toast(nv?"الـQR شغال":"الـQR اتوقف");
+  };
+  wireCard(s);
 }
 
 /* ---------- attendance ---------- */
@@ -631,46 +756,61 @@ async function markAttendance(studentId,method){
 }
 
 /* ---------- scanner ---------- */
-var scanner=null, scanRunning=false;
+var scanner=null, scanRunning=false, scanLog={};
+function timeStr(iso){ try{return new Date(iso).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"})}catch(e){return ""} }
+async function handleCode(raw,source){
+  var code=String(raw||"").trim();
+  try{ var u=new URL(code); var p=u.searchParams.get("s"); if(p)code=p; }catch(e){}
+  if(!code) return {ok:false,title:"مفيش كود",reason:"امسح الكارت أو اكتب الكود."};
+  var s=S.students.filter(function(x){return x.code===code})[0];
+  if(!s) return {ok:false,title:"الكود دا مش متسجل عندنا",reason:"مفيش طالب بالكود دا — راجع الكارت أو سجّل الطالب الأول."};
+  if(s.qr_active===false) return {ok:false,title:"الكارت دا متوقف عندنا",reason:"الـQR متوقف من الإدارة — شغّله من بيانات الطالب.",student:s};
+  var now=Date.now();
+  if(scanLog[s.id]&&now-scanLog[s.id]<60000) return {ok:false,title:"الكود دا حد لسه داخل بيه",reason:"الكود دا اتستخدم قبل ثواني باسم "+s.name+".",student:s};
+  if(S.today[s.id]) return {ok:false,title:"كان متسجل بالفعل",reason:"حضور "+s.name+" اتسجل النهارده"+(S.today[s.id].checked_at?" الساعة "+timeStr(S.today[s.id].checked_at):"")+".",student:s};
+  var rec=await markAttendance(s.id,source||"qr");
+  if(!rec) return {ok:false,title:"مشكلة في التسجيل",reason:"الاتصال بالسيرفر فشل — حاول تاني.",student:s};
+  scanLog[s.id]=Date.now();
+  return {ok:true,title:"تم تسجيل الحضور",reason:s.name+(rec.status==="late"?" — متأخر "+AR(rec.minutes_late)+" دقيقة":" — في الميعاد"),student:s,rec:rec};
+}
+function renderScan(res){
+  var box=$("#scanResult");
+  if(!box)return;
+  if(!res){box.innerHTML="";return}
+  var st=res.student;
+  box.innerHTML='<div class="scanres '+(res.ok?"ok":"bad")+'"><div class="row" style="gap:10px">'+
+    (st?'<span class="avatar" style="background:'+colorFor(st.id)+'">'+esc(initials(st.name))+'</span>':'')+
+    '<div style="flex:1"><b>'+(res.ok?"✅ ":"⚠️ ")+esc(res.title)+'</b>'+
+    (st?'<small style="display:block;color:#4B3A66">'+esc(st.name)+'</small>':'')+
+    '<small style="display:block;opacity:.75;font-size:11.5px;margin-top:2px">'+esc(res.reason)+'</small></div></div></div>';
+  var area=$("#scanArea");
+  if(area){ area.classList.remove("okflash","badflash"); void area.offsetWidth; area.classList.add(res.ok?"okflash":"badflash"); }
+}
 async function startScan(){
   if(scanRunning)return;
   try{
     scanner=new Html5Qrcode("qrReader");
     scanRunning=true;
     await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async function(decoded){
-      var code=decoded;
-      try{ var u=new URL(decoded); var p=u.searchParams.get("s"); if(p)code=p; }catch(e){}
-      var s=S.students.filter(function(x){return x.code===code})[0];
-      if(!s){ $("#scanResult").innerHTML='<div class="alert red"><span>⚠️</span><span>الكارت مش معروف</span></div>'; return; }
-      await stopScan();
-      var rec=await markAttendance(s.id,"qr");
-      showScanResult(s,rec);
+      var res=await handleCode(decoded,"qr");
+      renderScan(res);
+      if(res.ok){ await stopScan(); toast("تم تسجيل حضور "+res.student.name); }
     },function(){});
   }catch(e){
     scanRunning=false;
-    $("#scanResult").innerHTML='<div class="alert red"><span>⚠️</span><span>'+esc(e.message||"الكاميرا مش متاحة")+' — استخدم كتابة الكود تحت.</span></div>';
+    renderScan({ok:false,title:"الكاميرا مش متاحة",reason:(e&&e.message)||"اسمح للمتصفح يستخدم الكاميرا، أو استخدم خانة الكود تحت."});
   }
 }
-async function stopScan(){
-  try{ if(scanner){ await scanner.stop(); scanner.clear(); } }catch(e){}
-  scanner=null; scanRunning=false;
-}
-function showScanResult(s,rec){
-  if(!s)return;
-  var st=rec&&rec.status==="late"?'<span class="pill warn">متأخر '+AR(rec.minutes_late)+' دقيقة</span>':'<span class="pill ok">حاضر</span>';
-  $("#scanResult").innerHTML='<div class="item"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
-    '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · '+esc(s.parent_phone||"")+'</small></span>'+st+'</div>';
-}
+async function stopScan(){ try{ if(scanner){ await scanner.stop(); scanner.clear(); } }catch(e){} scanner=null; scanRunning=false; }
 $("#scanStart").addEventListener("click",startScan);
 $("#scanStop").addEventListener("click",function(){stopScan();toast("اتقفلت الكاميرا")});
 $("#manualBtn").addEventListener("click",async function(){
   var code=($("#manualCode").value||"").trim();
-  if(!code)return;
-  var s=S.students.filter(function(x){return x.code===code})[0];
-  if(!s){toast("الكود مش معروف");return}
-  var rec=await markAttendance(s.id,"manual");
-  showScanResult(s,rec);
+  if(!code){toast("اكتب الكود");return}
+  var res=await handleCode(code,"manual");
+  renderScan(res);
   $("#manualCode").value="";
+  if(res.ok) toast("تم تسجيل حضور "+res.student.name);
 });
 
 /* ---------- reports ---------- */
@@ -999,15 +1139,11 @@ async function handleDeepLink(){
   var params=new URLSearchParams(location.search);
   var code=params.get("s");
   if(!code)return;
-  var s=S.students.filter(function(x){return x.code===code})[0];
   history.replaceState({},"",location.pathname);
-  if(!s){toast("الكارت مش معروف");return}
-  var rec=await markAttendance(s.id,"qr");
-  showScanResult(s,rec);
-  var v=document.querySelector('[data-view="scan"]');
   $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view==="scan")});
   $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go==="scan")});
-  toast("تم تسجيل حضور "+s.name);
+  var res=await handleCode(code,"qr");
+  renderScan(res);
 }
 
 /* ---------- boot ---------- */
