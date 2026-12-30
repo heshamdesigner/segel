@@ -382,6 +382,11 @@ main{padding:14px 0 92px}
           <div class="field"><label>الباسورد (تكتبه إنت)</label><input id="tPass" placeholder="٦ حروف أو أرقام على الأقل"></div>
           <button class="btn btn-primary btn-sm btn-block" id="addTeacher">إضافة المدرس</button>
         </div>
+        <div class="card hidden" id="backupCard" style="margin-top:12px">
+          <h3 style="font-size:16px">نسخة احتياطية</h3>
+          <p class="hint" style="margin-top:6px">بتنزّل ملف فيه كل حاجة: الطلاب، المجموعات، الحضور، الواجبات والدرجات، المدفوعات، المدرسين. احفظه على جهازك أو جوجل درايف — خطة قاعدة البيانات المجانية مفيهاش نسخ تلقائي.</p>
+          <button class="btn btn-out btn-sm btn-block" style="margin-top:10px" id="exportBtn">تصدير نسخة احتياطية (JSON)</button>
+        </div>
         <div class="card" style="margin-top:12px">
           <h3 style="font-size:16px">الحساب</h3>
           <p class="muted" id="accInfo" style="margin-top:6px">—</p>
@@ -1549,6 +1554,20 @@ async function renderTeachers(){
     renderTeachers(); toast("اتمسح حساب المدرس");
   })});
 }
+$("#exportBtn").addEventListener("click",async function(){
+  var btn=this; btn.disabled=true; btn.textContent="بنجهّز الملف…";
+  try{
+    var out={exported_at:new Date().toISOString(),app:"segel",students:[],groups:[],attendance:[],assignments:[],grades:[],payments:[],teachers:[],centers:[]};
+    var tables=["students","groups","centers","attendance","assignments","grades","payments","teachers"];
+    for(var i=0;i<tables.length;i++){
+      var r=await sb.from(tables[i]).select("*");
+      out[tables[i]]=r.data||[];
+    }
+    dl(new Blob([JSON.stringify(out,null,2)],{type:"application/json"}),"segel-backup-"+todayISO()+".json");
+    toast("اتنزلت النسخة الاحتياطية");
+  }catch(e){ toast("حصلت مشكلة في التصدير"); }
+  btn.disabled=false; btn.textContent="تصدير نسخة احتياطية (JSON)";
+});
 $("#addTeacher").addEventListener("click",async function(){
   var name=($("#tName").value||"").trim(), phone=($("#tPhone").value||"").trim(), pass=($("#tPass").value||"").trim();
   if(!name){toast("اكتب اسم المدرس");return}
@@ -1574,6 +1593,7 @@ async function renderMore(){
   renderPayments();
   renderRevenue();
   if(isOwner()) renderTeachers();
+  if(isOwner()) $("#backupCard").classList.remove("hidden");
   if(isOwner()){
     if(!S.settings){ var st=await sb.from("app_settings").select("*").eq("id",1).maybeSingle(); S.settings=st.data||null; }
     if(S.settings){
