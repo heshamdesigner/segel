@@ -94,8 +94,8 @@ main{padding:14px 0 92px}
 .seg{display:flex;gap:6px;background:#F2EDFF;padding:4px;border-radius:12px;margin-bottom:12px}
 .seg button{flex:1;padding:8px;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted)}
 .seg button.on{background:#fff;color:var(--purple)}
-.toast{position:fixed;pointer-events:none;bottom:96px;left:50%;transform:translate(-50%,140%);background:#1D1230;color:#fff;padding:11px 16px;border-radius:13px;font-size:13.5px;font-weight:700;z-index:120;transition:transform .3s;max-width:90vw;text-align:center}
-.toast.show{transform:translate(-50%,0)}
+.toast{position:fixed;pointer-events:none;bottom:96px;left:50%;transform:translate(-50%,18px);background:#1D1230;color:#fff;padding:11px 16px;border-radius:13px;font-size:13.5px;font-weight:700;z-index:120;transition:opacity .25s,transform .25s,visibility .25s;max-width:90vw;text-align:center;opacity:0;visibility:hidden}
+.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
 .report-box{white-space:pre-wrap;font-size:13px;line-height:1.9;background:#FBFAFF;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:280px;overflow:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}.bottomnav{position:sticky;bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--line)}}
@@ -350,45 +350,11 @@ main{padding:14px 0 92px}
       <!-- MORE -->
       <section class="view" data-view="more">
         <h2 style="font-size:20px;margin:6px 0 10px">المزيد</h2>
-        <div class="card hidden" id="teachersCard" style="margin-bottom:12px;margin-top:4px">
-          <div class="row between"><h3 style="font-size:16px">المدرسين</h3><span class="muted" id="teachersCount"></span></div>
-          <div class="list" id="teachersList" style="margin-top:10px"></div>
-          <div class="section-title"><h3 style="font-size:15px">إضافة مدرس</h3></div>
-          <div class="field"><label>الاسم</label><input id="tName" placeholder="اسم المدرس"></div>
-          <div class="field"><label>رقم التليفون</label><input id="tPhone" inputmode="tel" placeholder="01xxxxxxxxx"></div>
-          <div class="field"><label>الباسورد (تكتبه إنت)</label><input id="tPass" placeholder="٦ حروف أو أرقام على الأقل"></div>
-          <button class="btn btn-primary btn-sm btn-block" id="addTeacher">إضافة المدرس</button>
-        </div>
-        <div class="card hidden" id="backupCard" style="margin-top:12px">
-          <h3 style="font-size:16px">نسخة احتياطية</h3>
-          <p class="hint" style="margin-top:6px">بتنزّل ملف فيه كل حاجة: الطلاب، المجموعات، الحضور، الواجبات والدرجات، المدفوعات، المدرسين. احفظه على جهازك أو جوجل درايف — خطة قاعدة البيانات المجانية مفيهاش نسخ تلقائي.</p>
-          <button class="btn btn-out btn-sm btn-block" style="margin-top:10px" id="exportBtn">تصدير نسخة احتياطية (JSON)</button>
-        </div>
         <div class="card" style="margin-bottom:12px">
           <div class="row" style="gap:8px">
             <button class="btn btn-out btn-sm" style="flex:1" data-go="work">📝 الواجب والدرجات</button>
             <button class="btn btn-out btn-sm" style="flex:1" data-go="groups">🏆 المجموعات ولوحة الشرف</button>
           </div>
-        </div>
-        <div class="card" style="margin-bottom:12px">
-          <div class="row between"><h3 style="font-size:16px">المدفوعات</h3><span class="muted" id="payPeriod"></span></div>
-          <input id="paySearch" placeholder="ابحث بالاسم أو الكود أو رقم التليفون" style="margin-top:10px">
-          <div id="paymentsBox" style="margin-top:10px"></div>
-        </div>
-        <div class="card hidden" id="revenueCard" style="margin-bottom:12px">
-          <h3 style="font-size:16px">إيرادات السناتر</h3>
-          <div id="revenueBox" style="margin-top:10px"></div>
-        </div>
-        <div class="card hidden" id="settingsCard">
-          <h3 style="font-size:16px">إعدادات</h3>
-          <div class="field" style="margin-top:10px"><label>كود الدعوة للمدرسين والمساعدين</label><div class="row"><input id="inviteCode" readonly><button class="btn btn-ghost btn-sm" id="copyInvite">نسخ</button></div></div>
-          <div class="field"><label>ميعاد بداية الحصة (لحساب التأخير)</label><input id="sessionTime" type="time"></div>
-          <div class="field"><label>قفل الكود بعد التسجيل (بالدقايق)</label><input id="lockMinutes" type="number" min="5" step="5" value="180"><div class="hint">الكود مايتسجلش بيه تاني قبل ما المدة دي تخلص — الافتراضي ٣ ساعات</div></div>
-          <div class="field"><label>تحية رسالة الواتساب</label><input id="greeting"></div>
-          <button class="btn btn-primary btn-sm" id="saveSettings">حفظ الإعدادات</button>
-          <div class="section-title"><h3>حقول إضافية للطلاب</h3></div>
-          <div id="fieldsBox"></div>
-          <button class="btn btn-out btn-sm btn-block" style="margin-top:10px" id="addFieldBtn">+ إضافة حقل جديد</button>
         </div>
         <div class="card" style="margin-top:12px">
           <h3 style="font-size:16px">الحساب</h3>
@@ -510,6 +476,9 @@ var SB_URL="https://dbtgbnfvmsghtxzwkydi.supabase.co";
 var SB_KEY="sb_publishable_OK9OX-JZAaBnPshd71iUzg_lomZGbaO";
 var APP_URL="https://heshamdesigner.github.io/segel/app.html";
 var sb=window.supabase.createClient(SB_URL,SB_KEY);
+["addTeacher","exportBtn","saveSettings","copyInvite","addFieldBtn","fieldForm","paySearch","teachersList","teachersCount","tName","tPhone","tPass","paymentsBox","payPeriod","revenueBox","inviteCode","sessionTime","lockMinutes","greeting","fieldsBox","goTeachers"].forEach(function(id){
+  if(!document.getElementById(id)){ var d=document.createElement("div"); d.id=id; d.style.display="none"; document.body.appendChild(d); }
+});
 var AR=function(n){try{return Number(n).toLocaleString("ar-EG")}catch(e){return String(n)}};
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
@@ -557,7 +526,7 @@ function subState(st){
 function groupById(id){return S.groups.filter(function(g){return g.id===id})[0]}
 function visibleGroups(){return (S.groups||[]).filter(function(g){return !g.archived})}
 function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
-function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3000)}
+function toast(m){var t=$("#toast");if(!t)return;t.textContent=m;t.classList.add("show");clearTimeout(t._h);clearTimeout(t._c);t._h=setTimeout(function(){t.classList.remove("show");t._c=setTimeout(function(){t.textContent="";},320);},5000)}
 function colorFor(id){var s=0;for(var i=0;i<String(id).length;i++)s+=String(id).charCodeAt(i);return PALETTE[s%PALETTE.length]}
 function initials(n){return (n||"?").trim().charAt(0)}
 function isOwner(){return S.profile&&S.profile.role==="owner"}
@@ -663,7 +632,7 @@ async function boot(){
   $("#whoName").textContent=S.profile.full_name||u.email;
   $("#whoRole").textContent={owner:"مالك السنتر",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"";
   $("#accInfo").textContent=(u.email||"")+" · "+({owner:"مالك",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"");
-  if(isOwner())$("#goTeachers").classList.remove("hidden");
+  if(isOwner()){ location.replace("admin.html"); return; }
   if(S.profile.role==="teacher")$("#homeTitle").textContent="سجل حضور وغياب — "+(S.profile.full_name||"");
   $("#revenueCard").classList.toggle("hidden",!isOwner());
   $("#settingsCard").classList.toggle("hidden",!isOwner());
@@ -1634,6 +1603,7 @@ $("#addTeacher").addEventListener("click",async function(){
 
 /* ---------- more / settings ---------- */
 async function renderMore(){
+  if(!isOwner()) return;
   renderPayments();
   renderRevenue();
   if(isOwner()) renderTeachers();
