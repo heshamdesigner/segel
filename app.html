@@ -331,6 +331,10 @@ main{padding:14px 0 92px}
           <div class="list" id="spGrades" style="margin-top:8px"></div>
         </div>
         <div class="card" style="margin-top:12px">
+          <div class="row between"><h3 style="font-size:15px">الاشتراك</h3><button class="btn btn-sm btn-primary" id="spRenew">تجديد</button></div>
+          <div id="spSub" class="muted" style="margin-top:6px">—</div>
+        </div>
+        <div class="card" style="margin-top:12px">
           <h3 style="font-size:15px">المدفوعات</h3>
           <div id="spPay" class="muted" style="margin-top:6px">—</div>
         </div>
@@ -426,6 +430,26 @@ main{padding:14px 0 92px}
         <div class="field"><label>المجموعة *</label><select name="group_id" required id="groupSelect"></select></div>
         <div class="field"><label>الاشتراك الشهري</label><input name="fee" type="number" min="0" step="50" value="0"></div>
       </div>
+      <div class="card" style="margin:12px 0;background:#FAF7FF;border-color:#E6DDF8">
+        <h4 style="font-size:14px">الاشتراك</h4>
+        <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
+          <button type="button" class="btn btn-sm btn-out" data-plan="1">شهر</button>
+          <button type="button" class="btn btn-sm btn-out" data-plan="2">شهرين</button>
+          <button type="button" class="btn btn-sm btn-out" data-plan="3">٣ شهور</button>
+          <button type="button" class="btn btn-sm btn-out" data-plan="4">٤ شهور</button>
+          <button type="button" class="btn btn-sm btn-ghost" data-plan="s">بالحصص</button>
+        </div>
+        <div class="grid2" style="margin-top:8px">
+          <div class="field"><label>عدد الحصص</label><input name="sub_total" type="number" min="0" step="1" value="4"></div>
+          <div class="field"><label>تاريخ الانتهاء (اختياري)</label><input name="sub_end" type="date"></div>
+        </div>
+        <div class="field"><label>اسم/تفاصيل الباقة</label><input name="sub_plan" placeholder="مثال: شهر ديسمبر"></div>
+        <div class="grid2">
+          <div class="field"><label>دفع كام</label><input name="sub_paid" type="number" min="0" step="50" value="0"></div>
+          <div class="field"><label>فاضل كام</label><input name="sub_due" type="number" min="0" step="50" value="0"></div>
+        </div>
+        <p class="hint" id="subHint">الشهر = ٤ حصص · الغياب بيستهلك من الرصيد زي الحضور</p>
+      </div>
       <div id="customFieldsBox"></div>
       <div class="field"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div>
       <button class="btn btn-primary btn-block" type="submit" id="studentSaveBtn">حفظ</button>
@@ -512,6 +536,13 @@ function groupSessionDate(g){
 function groupSessionEnd(g){
   var d=groupSessionDate(g); if(!d)return null;
   return new Date(d.getTime()+Number(g.duration_minutes||180)*60000);
+}
+function subState(st){
+  var total=Number(st.sub_total_sessions||0), used=Number(st.sub_used_sessions||0);
+  var remaining=Math.max(0,total-used), expired=false, reason="";
+  if(total>0&&remaining<=0){expired=true;reason="الرصيد خلص";}
+  if(st.sub_end){ var e=new Date(st.sub_end+"T23:59:59"); if(Date.now()>e.getTime()){expired=true;reason="المدة انتهت";} }
+  return {total:total,used:used,remaining:remaining,expired:expired,reason:reason,has:(total>0||!!st.sub_end)};
 }
 function groupById(id){return S.groups.filter(function(g){return g.id===id})[0]}
 function visibleGroups(){return (S.groups||[]).filter(function(g){return !g.archived})}
@@ -690,6 +721,7 @@ function renderStudents(){
   $("#studentsList").innerHTML=list.map(function(s){
     var r=S.today[s.id];
     var st=r?(r.status==="present"?'<span class="pill ok">حاضر</span>':r.status==="late"?'<span class="pill warn">متأخر</span>':'<span class="pill bad">غايب</span>'):'<span class="pill gray">—</span>';
+    if(subState(s).expired)st='<span class="pill warn">اشتراكه منتهي</span>';
     if(s.qr_active===false)st='<span class="pill bad">موقوف</span>';
     return '<div class="item" data-student="'+s.id+'"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
       '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · ولي الأمر: '+esc(s.parent_phone||"—")+'</small></span>'+st+'</div>';
@@ -709,6 +741,18 @@ function renderCustomInputs(values){
     return '<div class="field"><label>'+esc(f.label)+(f.required?" *":"")+'</label>'+input+'</div>';
   }).join("");
 }
+var renewMode=false;
+$$("#studentForm [data-plan]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var v=b.dataset.plan, f=$("#studentForm");
+    if(v==="s"){ f.querySelector("[name=sub_total]").value=1; f.querySelector("[name=sub_total]").focus(); return; }
+    var months=Number(v);
+    f.querySelector("[name=sub_total]").value=months*4;
+    var d=new Date(); d.setMonth(d.getMonth()+months);
+    f.querySelector("[name=sub_end]").value=isoDate(d);
+    f.querySelector("[name=sub_plan]").value=months===1?"شهر":months===2?"شهرين":months+" شهور";
+  });
+});
 function openStudent(id){
   var s=id?studentById(id):null;
   fillGroups();
@@ -722,6 +766,14 @@ function openStudent(id){
     f.fee.value=s.fee||0;f.notes.value=s.notes||"";
     if(s.group_id)f.group_id.value=s.group_id;
   }
+  renewMode=false;
+  var f2=$("#studentForm");
+  f2.querySelector("[name=sub_total]").value=s?Number(s.sub_total_sessions||0):4;
+  f2.querySelector("[name=sub_end]").value=(s&&s.sub_end)||"";
+  f2.querySelector("[name=sub_plan]").value=(s&&s.sub_plan)||"";
+  f2.querySelector("[name=sub_paid]").value=s?Number(s.sub_paid||0):0;
+  f2.querySelector("[name=sub_due]").value=s?Number(s.sub_due||0):0;
+  $("#subHint").textContent=s?("مستهلك "+AR(s.sub_used_sessions||0)+" من "+AR(s.sub_total_sessions||0)+" حصة"):"الشهر = ٤ حصص · الغياب بيستهلك من الرصيد زي الحضور";
   renderCustomInputs(s?s.custom:{});
   renderEditQr(s||null);
   $("#studentModal").classList.add("open");
@@ -742,10 +794,19 @@ $("#studentForm").addEventListener("submit",async function(e){
     gender:fd.get("gender")||null,
     group_id:fd.get("group_id")||null,
     fee:Number(fd.get("fee")||0),
+    sub_plan:(fd.get("sub_plan")||"").trim()||null,
+    sub_end:fd.get("sub_end")||null,
+    sub_paid:Number(fd.get("sub_paid")||0),
+    sub_due:Number(fd.get("sub_due")||0),
     notes:(fd.get("notes")||"").trim()||null,
     custom:{}
   };
   (S.fields||[]).forEach(function(x){ var v=fd.get("cf_"+x.key); if(v)payload.custom[x.key]=v; });
+  var subNew=Number(fd.get("sub_total")||0);
+  var existing=id?studentById(id):null;
+  if(existing&&renewMode){ payload.sub_total_sessions=Number(existing.sub_used_sessions||0)+subNew; payload.sub_start=todayISO(); }
+  else if(existing){ payload.sub_total_sessions=subNew; }
+  else { payload.sub_total_sessions=subNew; payload.sub_start=todayISO(); }
   var g=S.groups.filter(function(x){return x.id===payload.group_id})[0];
   if(g)payload.center_id=g.center_id;
   var id=fd.get("id");
@@ -903,6 +964,7 @@ async function markAttendance(studentId,method){
   var r=await sb.from("attendance").upsert(payload,{onConflict:"student_id,session_date"}).select();
   if(r.error){ toast("حصلت مشكلة: "+r.error.message); return null; }
   S.today[s.id]=r.data[0];
+  if(Number(s.sub_total_sessions||0)>0) s.sub_used_sessions=Number(s.sub_used_sessions||0)+1;
   S.attAll=(S.attAll||[]).filter(function(x){return !(x.student_id===s.id&&x.session_date===payload.session_date)});
   S.attAll.push(r.data[0]);
   renderHome(); renderStudents();
@@ -921,6 +983,8 @@ async function handleCode(raw,source){
   var s=S.students.filter(function(x){return normCode(x.code)===code})[0];
   if(!s) return {ok:false,title:"الكود دا مش متسجل عندنا",reason:"مفيش طالب بالكود دا — راجع الكارت أو سجّل الطالب الأول."};
   if(s.qr_active===false) return {ok:false,title:"الطالب دا موقوف عندنا",reason:"الطالب متوقف — شغّله من بيانات الطالب عشان يقدر يسجل حضور (الـQR والكود اليدوي الاتنين مقفولين).",student:s};
+  var ss=subState(s);
+  if(ss.expired) return {ok:false,title:"اشتراكه منتهي",reason:"رصيد "+s.name+" "+ss.reason+" — جدد الاشتراك من صفحة الطالب.",student:s};
   var lockMin=Number((S.settings&&S.settings.lock_minutes)||180);
   var prev=S.today[s.id];
   if(prev&&prev.checked_at){
@@ -1429,6 +1493,9 @@ async function renderStudentPage(){
     var a=assignById(g.assignment_id)||{};
     return '<div class="item"><span class="nm"><b>'+esc(a.title||"")+'</b><small>'+esc(a.kind==="exam"?"امتحان":"واجب")+'</small></span><b>'+(g.score==null?"—":AR(g.score)+" / "+AR(a.max_score||20))+'</b></div>';
   }).join("")||'<p class="muted">مفيش واجبات مسجلة.</p>';
+  var ss=subState(s);
+  $("#spSub").innerHTML='<div class="row" style="gap:14px;flex-wrap:wrap"><span>الباقة: <b>'+esc(s.sub_plan||"—")+'</b></span><span>الحصص: <b>'+AR(ss.used)+' / '+AR(ss.total)+'</b></span><span>فاضل: <b>'+AR(ss.remaining)+'</b></span><span>ينتهي: <b>'+esc(s.sub_end||"—")+'</b></span></div>'+
+    '<div style="margin-top:8px">'+(ss.expired?'<span class="pill warn">اشتراكه منتهي — '+esc(ss.reason)+'</span>':'<span class="pill ok">الاشتراك شغال</span>')+'</div>';
   var pay=(await sb.from("payments").select("*").eq("student_id",s.id).eq("period",monthISO())).data||[];
   var p=pay[0], due=Number(s.fee||0), amt=Number((p&&p.amount)||due||0), paid=p&&p.paid;
   $("#spPay").innerHTML='<div class="row" style="gap:14px;flex-wrap:wrap"><span>المطلوب: <b>'+AR(due)+' ج</b></span><span>المدفوع: <b>'+AR(paid?amt:0)+' ج</b></span><span>المتبقي: <b style="color:'+(paid?"#059669":"#DC2626")+'">'+AR(Math.max(0,due-(paid?amt:0)))+' ج</b></span></div>';
@@ -1436,6 +1503,12 @@ async function renderStudentPage(){
 }
 $("#spBack").addEventListener("click",function(){ $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view==="students")}); $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go==="students")}); renderStudents(); });
 $("#spEdit").addEventListener("click",function(){ openStudent(spId); });
+$("#spRenew").addEventListener("click",function(){
+  var s=studentById(spId); if(!s)return;
+  openStudent(spId);
+  renewMode=true;
+  $("#subHint").textContent="تجديد: الرصيد الجديد هيضاف بعد المستهلك ("+AR(s.sub_used_sessions||0)+" حصة) والحساب هيرجع شغال";
+});
 $("#spQr").addEventListener("click",function(){ var s=studentById(spId); if(s)showQr(s); });
 $("#spToggle").addEventListener("click",async function(){
   var s=studentById(spId); if(!s)return;
