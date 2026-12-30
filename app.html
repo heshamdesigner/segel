@@ -345,10 +345,6 @@ main{padding:14px 0 92px}
           <div id="spSub" class="muted" style="margin-top:6px">—</div>
         </div>
         <div class="card" style="margin-top:12px">
-          <h3 style="font-size:15px">المدفوعات</h3>
-          <div id="spPay" class="muted" style="margin-top:6px">—</div>
-        </div>
-        <div class="card" style="margin-top:12px">
           <h3 style="font-size:15px">بيانات الطالب</h3>
           <div id="spInfo" class="muted" style="margin-top:6px">—</div>
         </div>
@@ -542,7 +538,8 @@ function groupName(id){var g=S.groups.filter(function(x){return x.id===id})[0];r
 function studentById(id){return S.students.filter(function(x){return x.id===id})[0]}
 
 /* ---------- auth ---------- */
-function showAuth(){ $("#authScreen").classList.remove("hidden"); $("#appScreen").classList.add("hidden"); }
+function clearToast(){var t=$("#toast");if(t){clearTimeout(t._h);clearTimeout(t._c);t.classList.remove("show");t.textContent="";}}
+function showAuth(){ clearToast(); $("#authScreen").classList.remove("hidden"); $("#appScreen").classList.add("hidden"); }
 function showApp(){ $("#authScreen").classList.add("hidden"); $("#appScreen").classList.remove("hidden"); }
 
 $("#signupForm").classList.add("hidden");
@@ -625,6 +622,7 @@ async function loadData(){
   }
 }
 async function boot(){
+  clearToast();
   var sess=await sb.auth.getSession();
   if(!sess.data.session){ showAuth(); return; }
   var u=sess.data.session.user;
@@ -1503,9 +1501,6 @@ async function renderStudentPage(){
   var ss=subState(s);
   $("#spSub").innerHTML='<div class="row" style="gap:14px;flex-wrap:wrap"><span>الباقة: <b>'+esc(s.sub_plan||"—")+'</b></span><span>الحصص: <b>'+AR(ss.used)+' / '+AR(ss.total)+'</b></span><span>فاضل: <b>'+AR(ss.remaining)+'</b></span><span>ينتهي: <b>'+esc(s.sub_end||"—")+'</b></span></div>'+
     '<div style="margin-top:8px">'+(ss.expired?'<span class="pill warn">اشتراكه منتهي — '+esc(ss.reason)+'</span>':'<span class="pill ok">الاشتراك شغال</span>')+'</div>';
-  var pay=(await sb.from("payments").select("*").eq("student_id",s.id).eq("period",monthISO())).data||[];
-  var p=pay[0], due=Number(s.fee||0), amt=Number((p&&p.amount)||due||0), paid=p&&p.paid;
-  $("#spPay").innerHTML='<div class="row" style="gap:14px;flex-wrap:wrap"><span>المطلوب: <b>'+AR(due)+' ج</b></span><span>المدفوع: <b>'+AR(paid?amt:0)+' ج</b></span><span>المتبقي: <b style="color:'+(paid?"#059669":"#DC2626")+'">'+AR(Math.max(0,due-(paid?amt:0)))+' ج</b></span></div>';
   $("#spInfo").innerHTML=['اسم الأب: '+esc(s.father_name||"—"),'موبايل الطالب: '+esc(s.phone||"—"),'موبايل ولي الأمر: '+esc(s.parent_phone||"—"),'النوع: '+(s.gender==="female"?"أنثى":s.gender==="male"?"ذكر":"—"),'الجيميل: '+esc(s.email||"—"),'الحالة: '+(s.qr_active===false?"موقوف":"شغال")].join("<br>");
 }
 $("#spBack").addEventListener("click",function(){ $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view==="students")}); $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go==="students")}); renderStudents(); });
