@@ -653,7 +653,7 @@ function renderStudents(){
     if(s.qr_active===false)st='<span class="pill bad">موقوف</span>';
     return '<div class="item" data-student="'+s.id+'"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
       '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · ولي الأمر: '+esc(s.parent_phone||"—")+'</small></span>'+st+'</div>';
-  }).join("")||'<p class="muted center">مفيش نتيجة للبحث.</p>';
+  }).join("")||'<p class="muted center">'+(q?"مفيش نتيجة للبحث.":"مفيش طلاب لسه.")+'</p>';
   $$("#studentsList [data-student]").forEach(function(el){el.addEventListener("click",function(){openStudent(el.dataset.student)})});
 }
 
