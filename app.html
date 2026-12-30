@@ -848,7 +848,7 @@ async function buildReportText(id){
   }
   var hwPct=pct(hw), exPct=pct(ex);
   var greet=(S.settings&&S.settings.report_greeting)||DEFAULT_GREETING;
-  var kidLine=s.gender==="female"?"هذه تقرير ابنة حضراتكم":"هذا تقرير ابن حضراتكم";
+  var kidLine=s.gender==="female"?"هذا تقرير ابنة حضراتكم":"هذا تقرير ابن حضراتكم";
   var lines=[];
   lines.push(greet);
   lines.push(kidLine+" "+s.name);
