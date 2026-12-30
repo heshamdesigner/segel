@@ -729,7 +729,7 @@ async function renderPayments(){
       var payload={student_id:id,period:monthISO(),amount:Number(s.fee||0),paid:paid,paid_at:paid?new Date().toISOString():null,recorded_by:S.profile.id};
       if(!navigator.onLine){ qPush({type:"payment",payload:payload}); toast("أوفلاين — اتسجل محليًا"); }
       else { var rr=await sb.from("payments").upsert(payload,{onConflict:"student_id,period"}); if(rr.error){toast(rr.error.message);return} }
-      payCache[id]=payload; renderPayments(); toast(paid?"اتسجل الدفع":"اتشال الدفع");
+      payCache[id]=payload; renderPayments(); renderRevenue(); toast(paid?"اتسجل الدفع":"اتشال الدفع");
     });
   });
 }
