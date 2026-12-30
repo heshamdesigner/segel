@@ -99,6 +99,10 @@ main{padding:14px 0 92px}
 .report-box{white-space:pre-wrap;font-size:13px;line-height:1.9;background:#FBFAFF;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:280px;overflow:auto}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}.bottomnav{position:sticky;bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--line)}}
+.bars{display:flex;align-items:flex-end;gap:8px;height:110px;padding:8px 4px 0;border-bottom:1.5px solid var(--line)}
+.barwrap{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.barwrap .bar{width:100%;border-radius:7px 7px 3px 3px;min-height:3px}
+.barwrap span{font-size:10px;color:var(--muted);margin-top:4px}
 </style>
 </head>
 <body>
@@ -199,13 +203,69 @@ main{padding:14px 0 92px}
             <button class="btn btn-primary btn-sm" style="flex:1" id="sendWa">ابعت على واتساب</button>
           </div>
           <div class="report-box" id="reportBox" style="margin-top:12px">اختار طالب واضغط «اعرض التقرير».</div>
+          <div id="reportChart" style="margin-top:12px"></div>
           <p class="hint">الزرار بيفتح واتساب على رقم ولي الأمر المتسجل بالرسالة جاهزة، وإنت اللي بتدوس إرسال.</p>
         </div>
+      </section>
+
+      <!-- WORK -->
+      <section class="view" data-view="work">
+        <h2 style="font-size:20px;margin:6px 0 10px">الواجب والدرجات</h2>
+        <div class="card">
+          <div class="field"><label>الطالب</label><select id="workStudent"></select></div>
+          <div class="row" style="gap:8px">
+            <div class="field" style="flex:1"><label>النوع</label><select id="workKind"><option value="homework">واجب</option><option value="exam">امتحان</option></select></div>
+            <div class="field" style="flex:1"><label>التاريخ</label><input id="workDate" type="date"></div>
+          </div>
+          <div class="field"><label>العنوان</label><input id="workTitle" placeholder="مثال: واجب الدرس ٣"></div>
+          <div class="row" style="gap:8px">
+            <div class="field" style="flex:1"><label>الدرجة</label><input id="workScore" type="number" min="0" step="0.5" placeholder="اتسابت فاضية = لسه"></div>
+            <div class="field" style="flex:1"><label>من</label><input id="workMax" type="number" min="1" value="20"></div>
+          </div>
+          <button class="btn btn-primary btn-sm btn-block" id="saveWork">حفظ</button>
+        </div>
+        <div class="section-title"><h3>سجل الطالب</h3></div>
+        <div class="list" id="workList"></div>
+      </section>
+
+      <!-- GROUPS -->
+      <section class="view" data-view="groups">
+        <h2 style="font-size:20px;margin:6px 0 10px">المجموعات ولوحة الشرف</h2>
+        <div class="card">
+          <h3 style="font-size:15px">سنتر جديد</h3>
+          <div class="row" style="gap:8px;margin-top:8px">
+            <input id="centerName" placeholder="اسم السنتر">
+            <button class="btn btn-out btn-sm" id="addCenter">+</button>
+          </div>
+          <div class="section-title"><h3 style="font-size:15px">مجموعة جديدة</h3></div>
+          <div class="field"><label>اسم المجموعة</label><input id="groupName" placeholder="مثال: ٢ ثانوي — سبت وثلت"></div>
+          <div class="field"><label>السنتر</label><select id="groupCenter"></select></div>
+          <button class="btn btn-primary btn-sm btn-block" id="addGroup">إضافة المجموعة</button>
+          <div class="section-title"><h3 style="font-size:15px">ضم طالب لمجموعة</h3></div>
+          <div class="row" style="gap:8px">
+            <select id="joinStudent" style="flex:1"></select>
+            <select id="joinTarget" style="flex:1"></select>
+            <button class="btn btn-ghost btn-sm" id="joinGroup">ضم</button>
+          </div>
+        </div>
+        <div class="section-title"><h3>أداء المجموعات</h3></div>
+        <div id="groupPerf"></div>
+        <div class="section-title"><h3>لوحة الشرف</h3></div>
+        <div class="list" id="leaderBoard"></div>
+        <div class="section-title"><h3>حضور المجموعة — آخر ٨ حصص</h3></div>
+        <select id="chartGroup" style="margin-bottom:10px"></select>
+        <div class="card" id="groupChart"></div>
       </section>
 
       <!-- MORE -->
       <section class="view" data-view="more">
         <h2 style="font-size:20px;margin:6px 0 10px">المزيد</h2>
+        <div class="card" style="margin-bottom:12px">
+          <div class="row" style="gap:8px">
+            <button class="btn btn-out btn-sm" style="flex:1" data-go="work">📝 الواجب والدرجات</button>
+            <button class="btn btn-out btn-sm" style="flex:1" data-go="groups">🏆 المجموعات ولوحة الشرف</button>
+          </div>
+        </div>
         <div class="card" style="margin-bottom:12px">
           <div class="row between"><h3 style="font-size:16px">المدفوعات</h3><span class="muted" id="payPeriod"></span></div>
           <div id="paymentsBox" style="margin-top:10px"></div>
@@ -307,7 +367,7 @@ var AR=function(n){try{return Number(n).toLocaleString("ar-EG")}catch(e){return 
 var $=function(s,r){return (r||document).querySelector(s)};
 var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
 var PALETTE=["#6D28D9","#8B5CF6","#A855F7","#7C3AED","#9333EA","#5B21B6","#C026D3","#4F46E5"];
-var S={profile:null,students:[],groups:[],centers:[],fields:[],settings:null,today:{},session:null,ready:false};
+var S={profile:null,students:[],groups:[],centers:[],fields:[],settings:null,today:{},session:null,ready:false,attAll:[],gradesAll:[],assignAll:[]};
 
 function todayISO(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
 function monthISO(){return todayISO().slice(0,7)}
@@ -319,28 +379,6 @@ function isOwner(){return S.profile&&S.profile.role==="owner"}
 function canPay(){return isOwner()}
 function groupName(id){var g=S.groups.filter(function(x){return x.id===id})[0];return g?g.name:"—"}
 function studentById(id){return S.students.filter(function(x){return x.id===id})[0]}
-
-/* ---------- offline queue ---------- */
-var QKEY="segel_queue_v1";
-function qRead(){try{return JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){return[]}}
-function qWrite(a){try{localStorage.setItem(QKEY,JSON.stringify(a))}catch(e){}}
-function qPush(op){var q=qRead();q.push(op);qWrite(q)}
-async function flushQueue(){
-  var q=qRead(); if(!q.length) return 0;
-  var done=0, left=[];
-  for(var i=0;i<q.length;i++){
-    var op=q[i];
-    try{
-      if(op.type==="attendance"){ var r=await sb.from("attendance").upsert(op.payload,{onConflict:"student_id,session_date"}); if(r.error) throw r.error; }
-      else if(op.type==="payment"){ var r2=await sb.from("payments").upsert(op.payload,{onConflict:"student_id,period"}); if(r2.error) throw r2.error; }
-      done++;
-    }catch(e){ left.push(op); }
-  }
-  qWrite(left);
-  if(done) toast("تم رفع "+AR(done)+" عملية كانت مستنية النت");
-  return done;
-}
-window.addEventListener("online",function(){flushQueue().then(function(){loadData()})});
 
 /* ---------- auth ---------- */
 function showAuth(){ $("#authScreen").classList.remove("hidden"); $("#appScreen").classList.add("hidden"); }
@@ -391,6 +429,12 @@ async function loadData(){
   S.fields=r.data||[];
   r=await sb.from("attendance").select("*").eq("session_date",todayISO());
   S.today={}; (r.data||[]).forEach(function(a){S.today[a.student_id]=a});
+  r=await sb.from("attendance").select("*").order("session_date",{ascending:false}).limit(3000);
+  S.attAll=r.data||[];
+  r=await sb.from("grades").select("*").limit(3000);
+  S.gradesAll=r.data||[];
+  r=await sb.from("assignments").select("*").limit(1000);
+  S.assignAll=r.data||[];
   if(isOwner()){
     var st=await sb.from("app_settings").select("*").eq("id",1).maybeSingle();
     S.settings=st.data||null;
@@ -415,7 +459,6 @@ async function boot(){
   $("#settingsCard").classList.toggle("hidden",!isOwner());
   $("#paymentsBox").parentElement.classList.toggle("hidden",!canPay());
   await loadData();
-  await flushQueue();
   renderAll();
 }
 
@@ -429,13 +472,15 @@ $$("[data-go]").forEach(function(b){
     if(v==="students") renderStudents();
     if(v==="reports") renderReportSelect();
     if(v==="more") renderMore();
+    if(v==="work") renderWork();
+    if(v==="groups") renderGroups();
   });
 });
 $$("[data-close]").forEach(function(b){b.addEventListener("click",function(){ $("#"+b.dataset.close).classList.remove("open") })});
 $$(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("open")})});
 
 /* ---------- render ---------- */
-function renderAll(){ renderHome(); renderStudents(); renderReportSelect(); renderMore(); }
+function renderAll(){ renderHome(); renderStudents(); renderReportSelect(); renderMore(); renderWork(); renderGroups(); }
 
 function renderHome(){
   var p=0,a=0,l=0;
@@ -578,19 +623,8 @@ async function markAttendance(studentId,method){
   var status=mins>=5?"late":"present";
   var payload={student_id:s.id,session_date:todayISO(),status:status,minutes_late:mins,method:method||"qr",recorded_by:S.profile?S.profile.id:null};
   var rec={id:"local-"+Date.now(),student_id:s.id,session_date:todayISO(),status:status,minutes_late:mins,checked_at:now.toISOString(),method:method||"qr"};
-  if(!navigator.onLine){
-    qPush({type:"attendance",payload:payload});
-    S.today[s.id]=rec; renderHome(); renderStudents();
-    toast("أوفلاين — اتسجل على الجهاز وهيتزامن لما النت يرجع");
-    return rec;
-  }
   var r=await sb.from("attendance").upsert(payload,{onConflict:"student_id,session_date"}).select();
-  if(r.error){
-    qPush({type:"attendance",payload:payload});
-    S.today[s.id]=rec; renderHome(); renderStudents();
-    toast("مشكلة في الاتصال — اتسجل محليًا وهيتزامن");
-    return rec;
-  }
+  if(r.error){ toast("حصلت مشكلة: "+r.error.message); return null; }
   S.today[s.id]=r.data[0];
   renderHome(); renderStudents();
   return r.data[0];
@@ -690,6 +724,7 @@ $("#buildReport").addEventListener("click",async function(){
   if(!r){$("#reportBox").textContent="اختار طالب.";return}
   lastReport=r.text; lastReportPhone=r.phone;
   $("#reportBox").textContent=r.text;
+  renderStudentChart(id);
 });
 function waPhone(p){
   var d=String(p||"").replace(/[^0-9]/g,"");
@@ -727,8 +762,7 @@ async function renderPayments(){
       var id=b.dataset.pay, s=studentById(id);
       var p=payCache[id], paid=!(p&&p.paid);
       var payload={student_id:id,period:monthISO(),amount:Number(s.fee||0),paid:paid,paid_at:paid?new Date().toISOString():null,recorded_by:S.profile.id};
-      if(!navigator.onLine){ qPush({type:"payment",payload:payload}); toast("أوفلاين — اتسجل محليًا"); }
-      else { var rr=await sb.from("payments").upsert(payload,{onConflict:"student_id,period"}); if(rr.error){toast(rr.error.message);return} }
+      var rr=await sb.from("payments").upsert(payload,{onConflict:"student_id,period"}); if(rr.error){toast(rr.error.message);return}
       payCache[id]=payload; renderPayments(); renderRevenue(); toast(paid?"اتسجل الدفع":"اتشال الدفع");
     });
   });
@@ -744,6 +778,166 @@ async function renderRevenue(){
     return '<div class="item"><span class="nm"><b>'+esc(x.center_name)+'</b><small>'+AR(x.students)+' طالب · متأخر '+AR(x.due)+' ج</small></span><b style="color:var(--purple)">'+AR(x.collected)+' ج</b></div>';
   }).join("")+'<div class="item" style="background:#F5F0FF"><span class="nm"><b>الإجمالي</b></span><b>'+AR(total)+' ج</b></div>';
 }
+
+/* ---------- homework & grades ---------- */
+function assignById(id){return (S.assignAll||[]).filter(function(a){return a.id===id})[0]}
+function renderWork(){
+  var sel=$("#workStudent"), cur=sel.value;
+  sel.innerHTML=S.students.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")||'<option value="">مفيش طلاب</option>';
+  if(cur)sel.value=cur;
+  if(!$("#workDate").value)$("#workDate").value=todayISO();
+  renderWorkList();
+}
+async function renderWorkList(){
+  var id=$("#workStudent").value, box=$("#workList");
+  if(!id){box.innerHTML='<p class="muted center">سجّل طالب الأول.</p>';return}
+  box.innerHTML='<p class="muted center">بيتحمّل…</p>';
+  var r=await sb.from("grades").select("*").eq("student_id",id).limit(60);
+  var rows=r.data||[];
+  if(!rows.length){box.innerHTML='<p class="muted center">مفيش واجب أو درجات متسجلة للطالب ده.</p>';return}
+  box.innerHTML=rows.map(function(g){
+    var a=assignById(g.assignment_id)||{};
+    var kind=a.kind==="exam"?"امتحان":"واجب";
+    var max=Number(a.max_score||20);
+    var score=g.score==null?"—":AR(g.score)+" / "+AR(max);
+    return '<div class="item"><span class="nm"><b>'+esc(a.title||kind)+'</b><small>'+kind+(a.due_date?' · '+esc(a.due_date):'')+'</small></span><b>'+score+'</b><button class="btn btn-sm btn-danger" data-delgrade="'+g.id+'">حذف</button></div>';
+  }).join("");
+  $$("#workList [data-delgrade]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var rr=await sb.from("grades").delete().eq("id",b.dataset.delgrade);
+      if(rr.error){toast(rr.error.message);return}
+      S.gradesAll=(S.gradesAll||[]).filter(function(x){return x.id!==b.dataset.delgrade});
+      renderWorkList(); toast("اتحذف");
+    });
+  });
+}
+$("#workStudent").addEventListener("change",renderWorkList);
+$("#saveWork").addEventListener("click",async function(){
+  var sid=$("#workStudent").value;
+  if(!sid){toast("اختار طالب");return}
+  var title=($("#workTitle").value||"").trim();
+  if(!title){toast("اكتب عنوان الواجب أو الامتحان");return}
+  var max=Number($("#workMax").value||20);
+  var raw=$("#workScore").value;
+  var score=raw===""?null:Number(raw);
+  if(score!=null&&(score<0||score>max)){toast("الدرجة لازم تكون من ٠ لـ "+AR(max));return}
+  var s=studentById(sid);
+  var ares=await sb.from("assignments").insert({group_id:(s&&s.group_id)||null,title:title,kind:$("#workKind").value,max_score:max,due_date:$("#workDate").value||todayISO()}).select();
+  if(ares.error){toast(ares.error.message);return}
+  var a=ares.data[0];
+  var gres=await sb.from("grades").insert({assignment_id:a.id,student_id:sid,score:score}).select();
+  if(gres.error){toast(gres.error.message);return}
+  S.assignAll.push(a); S.gradesAll.push(gres.data[0]);
+  $("#workTitle").value=""; $("#workScore").value="";
+  renderWorkList(); toast("اتسجل");
+});
+
+/* ---------- groups, performance, leaderboard ---------- */
+function lastSessions(n){
+  var d={}; (S.attAll||[]).forEach(function(a){d[a.session_date]=1});
+  return Object.keys(d).sort().slice(-n);
+}
+function bars(items){
+  return '<div class="bars">'+items.map(function(i){
+    return '<div class="barwrap"><div class="bar" style="height:'+Math.max(3,Math.round(i.pct))+'%;background:'+(i.tone||"linear-gradient(180deg,#9F67FF,#6D28D9)")+'"></div><span>'+i.label+'</span></div>';
+  }).join("")+'</div>';
+}
+function gradePct(ids){
+  var got=0,maxs=0;
+  (S.gradesAll||[]).forEach(function(x){
+    if(!ids[x.student_id]||x.score==null)return;
+    var a=assignById(x.assignment_id);
+    got+=Number(x.score); maxs+=Number((a&&a.max_score)||20);
+  });
+  return maxs?Math.round(got/maxs*100):null;
+}
+function attPct(ids){
+  var rows=(S.attAll||[]).filter(function(a){return ids[a.student_id]});
+  var ok=rows.filter(function(a){return a.status!=="absent"}).length;
+  return rows.length?Math.round(ok/rows.length*100):null;
+}
+function renderGroups(){
+  var cs=$("#groupCenter");
+  cs.innerHTML=S.centers.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join("")||'<option value="">مفيش سناتر</option>';
+  var js=$("#joinStudent");
+  js.innerHTML=S.students.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")||'<option value="">مفيش طلاب</option>';
+  var jt=$("#joinTarget");
+  jt.innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
+  var cg=$("#chartGroup"), cur=cg.value;
+  cg.innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">مفيش مجموعات</option>';
+  if(cur)cg.value=cur;
+  renderGroupPerf(); renderLeaderboard(); renderGroupChart();
+}
+function renderGroupPerf(){
+  var box=$("#groupPerf");
+  if(!S.groups.length){box.innerHTML='<p class="muted center">مفيش مجموعات — ضيف مجموعة من فوق.</p>';return}
+  box.innerHTML=S.groups.map(function(g){
+    var mem=S.students.filter(function(s){return s.group_id===g.id});
+    var ids={}; mem.forEach(function(s){ids[s.id]=1});
+    var ap=attPct(ids), gp=gradePct(ids);
+    var pills=mem.map(function(s){return '<span class="pill gray">'+esc(s.name)+'</span>'}).join(" ");
+    return '<div class="card" style="margin-bottom:10px"><div class="row between"><b>'+esc(g.name)+'</b><span class="pill ok">'+AR(mem.length)+' طالب</span></div>'+
+      '<div class="row" style="gap:14px;margin-top:8px"><small class="muted">حضور: '+(ap==null?"—":AR(ap)+"%")+'</small><small class="muted">درجات: '+(gp==null?"—":AR(gp)+"%")+'</small></div>'+
+      '<div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:6px">'+(pills||'<small class="muted">مفيش طلاب في المجموعة</small>')+'</div></div>';
+  }).join("");
+}
+function renderLeaderboard(){
+  var rows=S.students.map(function(s){
+    var ids={}; ids[s.id]=1;
+    var ap=attPct(ids), gp=gradePct(ids);
+    if(ap==null&&gp==null)return null;
+    return {s:s,pts:Math.round((ap||0)*0.6+(gp||0)*0.4),ap:ap,gp:gp};
+  }).filter(Boolean).sort(function(x,y){return y.pts-x.pts}).slice(0,10);
+  $("#leaderBoard").innerHTML=rows.map(function(r,i){
+    var medal=["🥇","🥈","🥉"][i]||AR(i+1);
+    return '<div class="item"><span class="avatar" style="background:'+colorFor(r.s.id)+'">'+esc(initials(r.s.name))+'</span>'+
+      '<span class="nm"><b>'+esc(r.s.name)+'</b><small>حضور '+(r.ap==null?"—":AR(r.ap)+"%")+' · درجات '+(r.gp==null?"—":AR(r.gp)+"%")+'</small></span>'+
+      '<b style="color:var(--purple)">'+medal+' '+AR(r.pts)+'</b></div>';
+  }).join("")||'<p class="muted center">لسه مفيش بيانات كفاية.</p>';
+}
+function renderGroupChart(){
+  var gid=$("#chartGroup").value, box=$("#groupChart");
+  if(!gid){box.innerHTML='<p class="muted center">مفيش مجموعات.</p>';return}
+  var ids={}; S.students.filter(function(s){return s.group_id===gid}).forEach(function(s){ids[s.id]=1});
+  var items=lastSessions(8).map(function(d){
+    var rows=(S.attAll||[]).filter(function(a){return a.session_date===d&&ids[a.student_id]});
+    var ok=rows.filter(function(a){return a.status!=="absent"}).length;
+    return {label:d.slice(5),pct:rows.length?ok/rows.length*100:0};
+  });
+  box.innerHTML=items.length?bars(items):'<p class="muted center">مفيش حضور مسجل لسه.</p>';
+}
+async function renderStudentChart(id){
+  var box=$("#reportChart"); if(!box)return;
+  if(!id){box.innerHTML="";return}
+  var items=lastSessions(8).map(function(d){
+    var a=(S.attAll||[]).filter(function(x){return x.session_date===d&&x.student_id===id})[0];
+    var pct=a?(a.status==="present"?100:a.status==="late"?60:0):0;
+    var tone=a?(a.status==="late"?"linear-gradient(180deg,#F0B44E,#D97706)":a.status==="absent"?"linear-gradient(180deg,#F28B8B,#DC2626)":"linear-gradient(180deg,#34D399,#059669)"):"linear-gradient(180deg,#C9C2DC,#A79FBB)";
+    return {label:d.slice(5),pct:pct,tone:tone};
+  });
+  box.innerHTML='<div class="section-title"><h3 style="font-size:14px">آخر ٨ حصص</h3></div>'+(items.length?bars(items):'<p class="muted">مفيش حضور مسجل.</p>');
+}
+$("#chartGroup").addEventListener("change",renderGroupChart);
+$("#addCenter").addEventListener("click",async function(){
+  var n=($("#centerName").value||"").trim(); if(!n){toast("اكتب اسم السنتر");return}
+  var r=await sb.from("centers").insert({name:n}).select();
+  if(r.error){toast(r.error.message);return}
+  S.centers.push(r.data[0]); $("#centerName").value=""; renderGroups(); toast("اتضاف السنتر");
+});
+$("#addGroup").addEventListener("click",async function(){
+  var n=($("#groupName").value||"").trim(); if(!n){toast("اكتب اسم المجموعة");return}
+  var r=await sb.from("groups").insert({name:n,center_id:$("#groupCenter").value||null}).select();
+  if(r.error){toast(r.error.message);return}
+  S.groups.push(r.data[0]); $("#groupName").value=""; renderGroups(); toast("اتضافت المجموعة");
+});
+$("#joinGroup").addEventListener("click",async function(){
+  var sid=$("#joinStudent").value, gid=$("#joinTarget").value;
+  if(!sid||!gid){toast("اختار الطالب والمجموعة");return}
+  var g=S.groups.filter(function(x){return x.id===gid})[0];
+  var r=await sb.from("students").update({group_id:gid,center_id:g?(g.center_id||null):null}).eq("id",sid);
+  if(r.error){toast(r.error.message);return}
+  await loadData(); renderGroups(); renderStudents(); toast("اتضم للمجموعة");
+});
 
 /* ---------- more / settings ---------- */
 async function renderMore(){

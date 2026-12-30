@@ -449,7 +449,7 @@ footer.site .bottom{padding-top:18px;display:flex;justify-content:space-between;
       <div class="hero-stats">
         <div class="st"><b>ثانيتين</b><span>لتسجيل حضور طالب بالكارت</span></div>
         <div class="st"><b>٤</b><span>سناتر ومجموعات في حساب واحد</span></div>
-        <div class="st"><b>بدون نت</b><span>يكمّل شغل ويزامن لوحده</span></div>
+        <div class="st"><b>كاميرا الموبايل</b><span>امسح من الموبايل على طول</span></div>
       </div>
     </div>
     <div class="hero-visual">
@@ -514,8 +514,8 @@ footer.site .bottom{padding-top:18px;display:flex;justify-content:space-between;
           <div><b>سنتر النور</b><small>٢ ثانوي — سبت وثلت · الأستاذ هشام</small></div>
         </div>
         <div class="demo-tools">
-          <button class="switch" id="netSwitch" data-on="1" title="اقلب الاتصال"><span class="knob"></span><span id="netLabel">متصل</span></button>
-          <span class="pill gray" id="queuePill">٠ عملية في الانتظار</span>
+          <button class="switch" id="netSwitch" data-on="1" title="اقلب الاتصال" style="display:none"><span class="knob"></span><span id="netLabel">متصل</span></button>
+          <span class="pill gray" id="queuePill" style="display:none">٠</span>
         </div>
       </div>
       <div class="tabs" role="tablist">
@@ -543,9 +543,9 @@ footer.site .bottom{padding-top:18px;display:flex;justify-content:space-between;
               <div class="sync-line"><span id="syncText">جاهز</span><span class="bar"><i id="syncBar"></i></span></div>
             </div>
             <div class="side-card" style="margin-top:14px">
-              <h4>النت قطع؟ كمل عادي</h4>
-              <p class="hint">اقفل زرار «متصل» فوق وسجّل حضور. الشغل بيتخزن على الجهاز، وأول ما النت يرجع كله يتبعت لوحده.</p>
-              <p class="hint" id="offlineHint">دلوقتي متصل — كل حاجة بتتحفظ فورًا.</p>
+              <h4>مجموعات ولوحة شرف</h4>
+              <p class="hint">كل مجموعة بأدائها، وترتيب الطلاب بنقط الحضور والدرجات — جوه النظام نفسه.</p>
+              <p class="hint" id="offlineHint">كل عملية بتتحفظ على السيرفر فورًا.</p>
             </div>
           </div>
         </div>
@@ -596,7 +596,7 @@ footer.site .bottom{padding-top:18px;display:flex;justify-content:space-between;
     <div class="sec-head reveal">
       <span class="eyebrow">نفس الفكرة بالكامل</span>
       <h2>كل حاجة محتاجها السنتر، <span class="hl">في تطبيق واحد</span></h2>
-      <p>الحضور والكارت، التأخير بالدقيقة، الأوفلاين، الواجبات والامتحانات، تقرير ولي الأمر، واتساب، لوحة الشرف، أداء المجموعات، المدفوعات، وإيراد كل سنتر.</p>
+      <p>الحضور والكارت، التأخير بالدقيقة، الواجبات والامتحانات، تقرير ولي الأمر، واتساب، لوحة الشرف، أداء المجموعات، المدفوعات، وإيراد كل سنتر.</p>
     </div>
     <div class="feat-grid" id="featGrid"></div>
   </div>
@@ -1127,7 +1127,7 @@ footer.site .bottom{padding-top:18px;display:flex;justify-content:space-between;
   var FEATS = [
     {ic:"🎫", t:"حضور بالكارت", d:"كارت QR لكل طالب. يوريه قدام الكاميرا، حضوره يتسجل بالثانية من غير ما توقف الشرح."},
     {ic:"⏱️", t:"التأخير بالدقيقة", d:"اللي يتأخر بيظهر متأخر كام دقيقة بالظبط، وبيتحسب في تقريره آخر الشهر."},
-    {ic:"📴", t:"أوفلاين شغال", d:"النت قطع؟ سجّل عادي. كل حاجة بتتخزن على الجهاز وأول ما يرجع كله يتبعت لوحده."},
+    {ic:"👥", t:"مجموعات وأداء", d:"كل مجموعة بمتوسط حضورها ودرجاتها، وضم الطلاب للمجموعات من شاشة واحدة."},
     {ic:"📚", t:"الواجبات والامتحانات", d:"الدرجات وحالة التسليم (سلّم / ناقص / مستلم) جنب الحضور في نفس المكان."},
     {ic:"📊", t:"تقرير ولي الأمر", d:"تقرير شهري واضح: حضور، واجبات، درجات، أيام الشهر، وآخر ٤ حصص — شكله محترم."},
     {ic:"💬", t:"واتساب بدوسة", d:"دوسة واحدة والواتساب بيفتح على رقم ولي الأمر بالتقرير جاهز للإرسال، ودوسة تانية للتتبع."},
