@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سِجل — النظام</title>
+<meta name="theme-color" content="#2A0F4E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%236D28D9'/%3E%3Cpath d='M20 26c0-4 4-7 12-7s12 3 12 7-4 6-12 7-12 3-12 7 4 7 12 7 12-3 12-7' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800;900&family=Baloo+Bhaijaan+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--deep:#1B0A33;--purple:#6D28D9;--purple2:#8B5CF6;--soft:#EDE6FF;--bg:#F7F4FF;--card:#fff;--ink:#1D1230;--muted:#6B5C8A;--line:#E7DFF8;--ok:#12A150;--okbg:#E4F8ED;--warn:#D97706;--warnbg:#FEF3C7;--bad:#DC2626;--badbg:#FEE2E2;--r:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;font-size:15px}
+h1,h2,h3,h4{font-family:'Baloo Bhaijaan 2','Cairo',sans-serif;margin:0;line-height:1.35}
+button{font-family:inherit;cursor:pointer;border:0;background:none;color:inherit;font-size:inherit}
+input,select,textarea{font-family:inherit;font-size:15px;width:100%;padding:11px 13px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--purple2)}
+label{display:block;font-size:12.5px;font-weight:700;margin-bottom:5px;color:#3A2A5C}
+.field{margin-bottom:12px}
+.hint{font-size:11.5px;color:var(--muted);font-weight:600;margin-top:3px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:13px;font-weight:800;transition:transform .15s,opacity .15s}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:linear-gradient(135deg,var(--purple),#9F67FF);color:#fff;box-shadow:0 10px 24px -14px rgba(109,40,217,.9)}
+.btn-out{background:#fff;border:1.5px solid var(--line);color:var(--purple)}
+.btn-ghost{background:var(--soft);color:var(--purple)}
+.btn-danger{background:var(--badbg);color:var(--bad)}
+.btn-sm{padding:8px 13px;font-size:13px;border-radius:10px}
+.btn-block{width:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:0 8px 24px -20px rgba(58,20,110,.5)}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.wrap{max-width:760px;margin:0 auto;padding:0 14px}
+.hidden{display:none!important}
+.center{text-align:center}
+.muted{color:var(--muted);font-size:12.5px}
+.pill{font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;display:inline-block}
+.pill.ok{background:var(--okbg);color:var(--ok)}
+.pill.warn{background:var(--warnbg);color:var(--warn)}
+.pill.bad{background:var(--badbg);color:var(--bad)}
+.pill.gray{background:#EFEAF9;color:var(--muted)}
+.avatar{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;color:#fff;font-weight:800;flex:none;font-size:16px}
+/* auth */
+#authScreen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(700px 400px at 80% 0%,rgba(139,92,246,.45),transparent 60%),linear-gradient(160deg,#1B0A33,#2A0F4E)}
+.auth-card{width:min(420px,100%);background:#fff;border-radius:26px;padding:24px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.logo{display:flex;align-items:center;gap:9px;font-family:'Baloo Bhaijaan 2',sans-serif;font-size:26px;font-weight:800}
+.logo .mark{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(140deg,#8B5CF6,#6D28D9);color:#fff;font-size:19px}
+.tabs2{display:flex;gap:6px;background:#F2EDFF;padding:4px;border-radius:12px;margin:18px 0}
+.tabs2 button{flex:1;padding:9px;border-radius:9px;font-weight:800;font-size:13.5px;color:var(--muted)}
+.tabs2 button.on{background:#fff;color:var(--purple);box-shadow:0 4px 12px -8px rgba(0,0,0,.4)}
+.msg{font-size:13px;font-weight:700;border-radius:12px;padding:10px 12px;margin-top:12px;display:none}
+.msg.show{display:block}
+.msg.err{background:var(--badbg);color:var(--bad)}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+/* app shell */
+.topbar{position:sticky;top:0;z-index:40;background:linear-gradient(120deg,#2A0F4E,#4C1D95);color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.topbar .who b{display:block;font-size:14px}
+.topbar .who small{font-size:11px;color:#CDBBEE}
+.topbar .logo{font-size:19px;color:#fff}
+main{padding:14px 0 92px}
+.bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:45;background:#fff;border-top:1px solid var(--line);display:flex;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;font-size:10.5px;font-weight:800;color:#9B8CC0;border-radius:12px}
+.bottomnav button .ic{font-size:19px;line-height:1}
+.bottomnav button.on{color:var(--purple);background:#F5F0FF}
+.view{display:none}
+.view.on{display:block}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:13px}
+.stat .k{font-size:11.5px;color:var(--muted);font-weight:700}
+.stat .v{font-family:'Baloo Bhaijaan 2',sans-serif;font-size:24px;line-height:1.2}
+.stat.ok .v{color:var(--ok)}.stat.warn .v{color:var(--warn)}.stat.bad .v{color:var(--bad)}
+.list{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+.item{display:flex;align-items:center;gap:11px;background:#fff;border:1px solid var(--line);border-radius:15px;padding:10px 12px}
+.item .nm{flex:1;min-width:0}
+.item .nm b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.item .nm small{font-size:11.5px;color:var(--muted)}
+.section-title{display:flex;align-items:center;justify-content:space-between;margin:18px 0 8px}
+.section-title h3{font-size:16px}
+/* modal */
+.modal{position:fixed;inset:0;z-index:90;background:rgba(20,10,40,.6);display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.sheet{width:min(560px,100%);max-height:92vh;overflow:auto;background:#fff;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
+.sheet h3{font-size:19px;margin-bottom:2px}
+.sheet .x{position:absolute;left:14px;top:12px;font-size:22px;color:var(--muted)}
+.grab{width:44px;height:4px;border-radius:99px;background:#E3DAF6;margin:0 auto 12px}
+.qrbox{background:#fff;border:1px dashed #CBB8F0;border-radius:16px;padding:14px;text-align:center}
+.qrbox svg{width:210px;height:210px}
+.scan-area{background:#120A22;border-radius:16px;overflow:hidden;min-height:260px}
+#qrReader video{width:100%!important;height:auto!important;border-radius:12px}
+.alert{display:flex;gap:10px;align-items:flex-start;background:#FFFBF3;border:1px solid #FDE9C4;border-radius:13px;padding:10px 12px;font-size:13px;font-weight:600;margin-bottom:8px}
+.alert.red{background:#FFF6F6;border-color:#FBD5D5}
+.seg{display:flex;gap:6px;background:#F2EDFF;padding:4px;border-radius:12px;margin-bottom:12px}
+.seg button{flex:1;padding:8px;border-radius:9px;font-size:13px;font-weight:800;color:var(--muted)}
+.seg button.on{background:#fff;color:var(--purple)}
+.toast{position:fixed;bottom:96px;left:50%;transform:translate(-50%,140%);background:#1D1230;color:#fff;padding:11px 16px;border-radius:13px;font-size:13.5px;font-weight:700;z-index:120;transition:transform .3s;max-width:90vw;text-align:center}
+.toast.show{transform:translate(-50%,0)}
+.report-box{white-space:pre-wrap;font-size:13px;line-height:1.9;background:#FBFAFF;border:1px solid var(--line);border-radius:14px;padding:14px;max-height:280px;overflow:auto}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:720px){.stat-grid{grid-template-columns:repeat(4,1fr)}.bottomnav{position:sticky;bottom:auto;top:0;border-top:0;border-bottom:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<section id="authScreen">
+  <div class="auth-card">
+    <div class="logo"><span class="mark">س</span> سِجل</div>
+    <p class="muted" style="margin:4px 0 0">نظام إدارة السنتر — دخول المدرسين والمساعدين</p>
+    <div class="tabs2" id="authTabs">
+      <button data-authtab="login" class="on">دخول</button>
+      <button data-authtab="signup">حساب جديد</button>
+    </div>
+    <form id="loginForm">
+      <div class="field"><label>الإيميل</label><input type="email" name="email" required autocomplete="username" placeholder="name@mail.com"></div>
+      <div class="field"><label>الباسورد</label><input type="password" name="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <button class="btn btn-primary btn-block" type="submit">دخول</button>
+    </form>
+    <form id="signupForm" class="hidden">
+      <div class="field"><label>الاسم</label><input name="full_name" required placeholder="اسمك"></div>
+      <div class="field"><label>الإيميل</label><input type="email" name="email" required autocomplete="username"></div>
+      <div class="field"><label>الباسورد</label><input type="password" name="password" required minlength="6" autocomplete="new-password"></div>
+      <div class="field"><label>كود الدعوة</label><input name="invite" required placeholder="من المدير"><div class="hint">المدير بيبعتهولك من صفحة الإعدادات</div></div>
+      <div class="field"><label>نوع الحساب</label><select name="staff_role"><option value="teacher">مدرس</option><option value="assistant">مساعد</option></select></div>
+      <button class="btn btn-primary btn-block" type="submit">إنشاء الحساب</button>
+    </form>
+    <div class="msg" id="authMsg"></div>
+    <p class="muted center" style="margin-top:14px"><a href="./" style="color:var(--purple)">← رجوع لصفحة النظام</a></p>
+  </div>
+</section>
+
+<div id="appScreen" class="hidden">
+  <header class="topbar">
+    <div class="row">
+      <span class="logo" style="font-size:18px"><span class="mark" style="width:30px;height:30px;border-radius:9px;font-size:15px">س</span></span>
+      <div class="who"><b id="whoName">—</b><small id="whoRole">—</small></div>
+    </div>
+    <button class="btn btn-sm" style="background:rgba(255,255,255,.14);color:#fff" id="logoutBtn">خروج</button>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <!-- HOME -->
+      <section class="view on" data-view="home">
+        <div class="row between" style="margin:6px 0 12px">
+          <div><h2 style="font-size:20px">النهارده</h2><p class="muted" id="todayLabel">—</p></div>
+          <button class="btn btn-primary btn-sm" data-go="scan">امسح كارت</button>
+        </div>
+        <div class="stat-grid">
+          <div class="stat ok"><div class="k">حاضر</div><div class="v" id="stPresent">٠</div></div>
+          <div class="stat bad"><div class="k">غايب</div><div class="v" id="stAbsent">٠</div></div>
+          <div class="stat warn"><div class="k">متأخر</div><div class="v" id="stLate">٠</div></div>
+          <div class="stat"><div class="k">لسه</div><div class="v" id="stRest">٠</div></div>
+        </div>
+        <div class="row" style="gap:8px;margin-top:12px">
+          <button class="btn btn-out btn-sm" style="flex:1" id="addStudentBtn">+ تسجيل طالب جديد</button>
+          <button class="btn btn-ghost btn-sm" style="flex:1" data-go="reports">التقارير</button>
+        </div>
+        <div class="section-title"><h3>تنبيهات</h3></div>
+        <div id="alertsBox"></div>
+        <div class="section-title"><h3>حضور النهارده</h3><button class="btn btn-sm btn-ghost" id="refreshBtn">تحديث</button></div>
+        <div class="list" id="todayList"></div>
+      </section>
+
+      <!-- STUDENTS -->
+      <section class="view" data-view="students">
+        <div class="row between" style="margin:6px 0 10px">
+          <h2 style="font-size:20px">الطلاب</h2>
+          <button class="btn btn-primary btn-sm" id="addStudentBtn2">+ طالب</button>
+        </div>
+        <input id="studentSearch" placeholder="دوّر بالاسم أو رقم ولي الأمر" style="margin-bottom:10px">
+        <div class="list" id="studentsList"></div>
+      </section>
+
+      <!-- SCAN -->
+      <section class="view" data-view="scan">
+        <h2 style="font-size:20px;margin:6px 0 10px">مسح كارت الطالب</h2>
+        <div class="card">
+          <div class="scan-area" id="scanArea"><div id="qrReader"></div></div>
+          <div class="row" style="margin-top:10px;gap:8px">
+            <button class="btn btn-primary btn-sm" style="flex:1" id="scanStart">شغّل الكاميرا</button>
+            <button class="btn btn-out btn-sm" style="flex:1" id="scanStop">قفّل</button>
+          </div>
+          <label style="margin-top:14px">أو اكتب كود الطالب</label>
+          <div class="row" style="gap:8px">
+            <input id="manualCode" placeholder="كود الكارت">
+            <button class="btn btn-ghost btn-sm" id="manualBtn">تسجيل</button>
+          </div>
+          <div id="scanResult" style="margin-top:12px"></div>
+        </div>
+      </section>
+
+      <!-- REPORTS -->
+      <section class="view" data-view="reports">
+        <h2 style="font-size:20px;margin:6px 0 10px">تقرير الطالب</h2>
+        <div class="card">
+          <div class="field"><label>اختار الطالب</label><select id="reportStudent"></select></div>
+          <div class="row" style="gap:8px">
+            <button class="btn btn-outline btn-sm btn-out" style="flex:1" id="buildReport">اعرض التقرير</button>
+            <button class="btn btn-primary btn-sm" style="flex:1" id="sendWa">ابعت على واتساب</button>
+          </div>
+          <div class="report-box" id="reportBox" style="margin-top:12px">اختار طالب واضغط «اعرض التقرير».</div>
+          <p class="hint">الزرار بيفتح واتساب على رقم ولي الأمر المتسجل بالرسالة جاهزة، وإنت اللي بتدوس إرسال.</p>
+        </div>
+      </section>
+
+      <!-- MORE -->
+      <section class="view" data-view="more">
+        <h2 style="font-size:20px;margin:6px 0 10px">المزيد</h2>
+        <div class="card" style="margin-bottom:12px">
+          <div class="row between"><h3 style="font-size:16px">المدفوعات</h3><span class="muted" id="payPeriod"></span></div>
+          <div id="paymentsBox" style="margin-top:10px"></div>
+        </div>
+        <div class="card hidden" id="revenueCard" style="margin-bottom:12px">
+          <h3 style="font-size:16px">إيرادات السناتر</h3>
+          <div id="revenueBox" style="margin-top:10px"></div>
+        </div>
+        <div class="card hidden" id="settingsCard">
+          <h3 style="font-size:16px">إعدادات</h3>
+          <div class="field" style="margin-top:10px"><label>كود الدعوة للمدرسين والمساعدين</label><div class="row"><input id="inviteCode" readonly><button class="btn btn-ghost btn-sm" id="copyInvite">نسخ</button></div></div>
+          <div class="field"><label>ميعاد بداية الحصة (لحساب التأخير)</label><input id="sessionTime" type="time"></div>
+          <div class="field"><label>تحية رسالة الواتساب</label><input id="greeting"></div>
+          <button class="btn btn-primary btn-sm" id="saveSettings">حفظ الإعدادات</button>
+          <div class="section-title"><h3>حقول إضافية للطلاب</h3></div>
+          <div id="fieldsBox"></div>
+          <button class="btn btn-out btn-sm btn-block" style="margin-top:10px" id="addFieldBtn">+ إضافة حقل جديد</button>
+        </div>
+        <div class="card" style="margin-top:12px">
+          <h3 style="font-size:16px">الحساب</h3>
+          <p class="muted" id="accInfo" style="margin-top:6px">—</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <nav class="bottomnav" id="bottomNav">
+    <button data-go="home" class="on"><span class="ic">🏠</span>الرئيسية</button>
+    <button data-go="students"><span class="ic">👥</span>الطلاب</button>
+    <button data-go="scan"><span class="ic">📷</span>مسح</button>
+    <button data-go="reports"><span class="ic">📄</span>تقارير</button>
+    <button data-go="more"><span class="ic">⋯</span>المزيد</button>
+  </nav>
+</div>
+
+<!-- student modal -->
+<div class="modal" id="studentModal">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row between"><h3 id="studentModalTitle">تسجيل طالب جديد</h3><button class="x" data-close="studentModal">✕</button></div>
+    <form id="studentForm" style="margin-top:12px">
+      <input type="hidden" name="id">
+      <div class="field"><label>الاسم *</label><input name="name" required></div>
+      <div class="field"><label>اسم الأب *</label><input name="father_name" required></div>
+      <div class="field"><label>رقم هاتف الطالب *</label><input name="phone" required inputmode="tel" placeholder="01xxxxxxxxx"><div class="hint">يفضل يكون عليه واتساب</div></div>
+      <div class="field"><label>رقم ولي الأمر *</label><input name="parent_phone" required inputmode="tel" placeholder="01xxxxxxxxx"><div class="hint">يفضل يكون عليه واتساب</div></div>
+      <div class="field"><label>الجيميل (اختياري)</label><input name="email" type="email"></div>
+      <div class="field"><label>ذكر / أنثى *</label>
+        <select name="gender" required><option value="">اختار</option><option value="male">ذكر</option><option value="female">أنثى</option></select>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>المجموعة *</label><select name="group_id" required id="groupSelect"></select></div>
+        <div class="field"><label>الاشتراك الشهري</label><input name="fee" type="number" min="0" step="50" value="0"></div>
+      </div>
+      <div id="customFieldsBox"></div>
+      <div class="field"><label>ملاحظات</label><textarea name="notes" rows="2"></textarea></div>
+      <button class="btn btn-primary btn-block" type="submit" id="studentSaveBtn">حفظ</button>
+    </form>
+  </div>
+</div>
+
+<!-- qr modal -->
+<div class="modal" id="qrModal">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row between"><h3>كارت الطالب</h3><button class="x" data-close="qrModal">✕</button></div>
+    <div class="qrbox" style="margin-top:10px"><div id="qrHolder"></div><b id="qrName" style="display:block;margin-top:8px"></b><span class="muted" id="qrCode"></span></div>
+    <p class="hint center">اطبع الكارت وسلّمه للطالب — كل مرة يتصوّر فيها يتسجل حضوره.</p>
+    <button class="btn btn-out btn-block" style="margin-top:10px" id="printQr">طباعة الكارت</button>
+  </div>
+</div>
+
+<!-- field modal -->
+<div class="modal" id="fieldModal">
+  <div class="sheet">
+    <div class="grab"></div>
+    <div class="row between"><h3>حقل جديد</h3><button class="x" data-close="fieldModal">✕</button></div>
+    <form id="fieldForm" style="margin-top:12px">
+      <div class="field"><label>اسم الحقل</label><input name="label" required placeholder="مثلاً المدرسة"></div>
+      <div class="field"><label>النوع</label><select name="type"><option value="text">نص</option><option value="number">رقم</option><option value="tel">تليفون</option><option value="date">تاريخ</option><option value="textarea">نص طويل</option></select></div>
+      <div class="field"><label>مطلوب؟</label><select name="required"><option value="false">لا</option><option value="true">نعم</option></select></div>
+      <button class="btn btn-primary btn-block" type="submit">حفظ الحقل</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<script>
+(function(){
+"use strict";
+var SB_URL="https://dbtgbnfvmsghtxzwkydi.supabase.co";
+var SB_KEY="sb_publishable_OK9OX-JZAaBnPshd71iUzg_lomZGbaO";
+var APP_URL="https://heshamdesigner.github.io/segel/app.html";
+var sb=window.supabase.createClient(SB_URL,SB_KEY);
+var AR=function(n){try{return Number(n).toLocaleString("ar-EG")}catch(e){return String(n)}};
+var $=function(s,r){return (r||document).querySelector(s)};
+var $$=function(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))};
+var PALETTE=["#6D28D9","#8B5CF6","#A855F7","#7C3AED","#9333EA","#5B21B6","#C026D3","#4F46E5"];
+var S={profile:null,students:[],groups:[],centers:[],fields:[],settings:null,today:{},session:null,ready:false};
+
+function todayISO(){try{return new Date().toLocaleDateString("en-CA",{timeZone:"Africa/Cairo"})}catch(e){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}}
+function monthISO(){return todayISO().slice(0,7)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},3000)}
+function colorFor(id){var s=0;for(var i=0;i<String(id).length;i++)s+=String(id).charCodeAt(i);return PALETTE[s%PALETTE.length]}
+function initials(n){return (n||"?").trim().charAt(0)}
+function isOwner(){return S.profile&&S.profile.role==="owner"}
+function canPay(){return S.profile&&(S.profile.role==="owner"||S.profile.role==="assistant")}
+function groupName(id){var g=S.groups.filter(function(x){return x.id===id})[0];return g?g.name:"—"}
+function studentById(id){return S.students.filter(function(x){return x.id===id})[0]}
+
+/* ---------- offline queue ---------- */
+var QKEY="segel_queue_v1";
+function qRead(){try{return JSON.parse(localStorage.getItem(QKEY)||"[]")}catch(e){return[]}}
+function qWrite(a){try{localStorage.setItem(QKEY,JSON.stringify(a))}catch(e){}}
+function qPush(op){var q=qRead();q.push(op);qWrite(q)}
+async function flushQueue(){
+  var q=qRead(); if(!q.length) return 0;
+  var done=0, left=[];
+  for(var i=0;i<q.length;i++){
+    var op=q[i];
+    try{
+      if(op.type==="attendance"){ var r=await sb.from("attendance").upsert(op.payload,{onConflict:"student_id,session_date"}); if(r.error) throw r.error; }
+      else if(op.type==="payment"){ var r2=await sb.from("payments").upsert(op.payload,{onConflict:"student_id,period"}); if(r2.error) throw r2.error; }
+      done++;
+    }catch(e){ left.push(op); }
+  }
+  qWrite(left);
+  if(done) toast("تم رفع "+AR(done)+" عملية كانت مستنية النت");
+  return done;
+}
+window.addEventListener("online",function(){flushQueue().then(function(){loadData()})});
+
+/* ---------- auth ---------- */
+function showAuth(){ $("#authScreen").classList.remove("hidden"); $("#appScreen").classList.add("hidden"); }
+function showApp(){ $("#authScreen").classList.add("hidden"); $("#appScreen").classList.remove("hidden"); }
+
+$$("#authTabs button").forEach(function(b){
+  b.addEventListener("click",function(){
+    $$("#authTabs button").forEach(function(x){x.classList.remove("on")});
+    b.classList.add("on");
+    var isLogin=b.dataset.authtab==="login";
+    $("#loginForm").classList.toggle("hidden",!isLogin);
+    $("#signupForm").classList.toggle("hidden",isLogin);
+    authMsg("");
+  });
+});
+function authMsg(text,kind){var m=$("#authMsg");m.textContent=text;m.className="msg"+(text?" show "+(kind||"err"):"")}
+
+$("#loginForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var f=new FormData(e.target);
+  authMsg("بيدخل…","ok");
+  var r=await sb.auth.signInWithPassword({email:f.get("email"),password:f.get("password")});
+  if(r.error){ authMsg(r.error.message); return; }
+  authMsg("");
+  await boot();
+});
+$("#signupForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var f=new FormData(e.target);
+  authMsg("بيعمل الحساب…","ok");
+  var r=await sb.auth.signUp({email:f.get("email"),password:f.get("password"),options:{data:{full_name:f.get("full_name"),invite:f.get("invite"),staff_role:f.get("staff_role")}}});
+  if(r.error){ authMsg(r.error.message); return; }
+  if(r.data&&r.data.session){ await boot(); }
+  else { authMsg("اتعمل الحساب. افتح الإيميل وأكد الحساب وبعدها ادخل.","ok"); }
+});
+$("#logoutBtn").addEventListener("click",async function(){ await sb.auth.signOut(); S.profile=null; showAuth(); });
+
+/* ---------- data ---------- */
+async function loadData(){
+  var r;
+  r=await sb.from("students").select("*").order("name");
+  S.students=r.data||[];
+  r=await sb.from("groups").select("*").order("created_at");
+  S.groups=r.data||[];
+  r=await sb.from("centers").select("*");
+  S.centers=r.data||[];
+  r=await sb.from("student_fields").select("*").order("sort");
+  S.fields=r.data||[];
+  r=await sb.from("attendance").select("*").eq("session_date",todayISO());
+  S.today={}; (r.data||[]).forEach(function(a){S.today[a.student_id]=a});
+  if(isOwner()){
+    var st=await sb.from("app_settings").select("*").eq("id",1).maybeSingle();
+    S.settings=st.data||null;
+  }
+}
+async function boot(){
+  var sess=await sb.auth.getSession();
+  if(!sess.data.session){ showAuth(); return; }
+  var u=sess.data.session.user;
+  var p=await sb.from("profiles").select("*").eq("id",u.id).maybeSingle();
+  S.profile=p.data||{id:u.id,role:"none",full_name:u.email};
+  if(S.profile.role==="none"){
+    showAuth();
+    authMsg("حسابك موجود بس محتاج تفعيل من المدير (كود الدعوة).");
+    return;
+  }
+  showApp();
+  $("#whoName").textContent=S.profile.full_name||u.email;
+  $("#whoRole").textContent={owner:"مالك السنتر",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"";
+  $("#accInfo").textContent=(u.email||"")+" · "+({owner:"مالك",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"");
+  $("#revenueCard").classList.toggle("hidden",!isOwner());
+  $("#settingsCard").classList.toggle("hidden",!isOwner());
+  $("#paymentsBox").parentElement.classList.toggle("hidden",!canPay());
+  await loadData();
+  await flushQueue();
+  renderAll();
+}
+
+/* ---------- nav ---------- */
+$$("[data-go]").forEach(function(b){
+  b.addEventListener("click",function(){
+    var v=b.dataset.go;
+    $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view===v)});
+    $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go===v)});
+    window.scrollTo({top:0,behavior:"smooth"});
+    if(v==="students") renderStudents();
+    if(v==="reports") renderReportSelect();
+    if(v==="more") renderMore();
+  });
+});
+$$("[data-close]").forEach(function(b){b.addEventListener("click",function(){ $("#"+b.dataset.close).classList.remove("open") })});
+$$(".modal").forEach(function(m){m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("open")})});
+
+/* ---------- render ---------- */
+function renderAll(){ renderHome(); renderStudents(); renderReportSelect(); renderMore(); }
+
+function renderHome(){
+  var p=0,a=0,l=0;
+  S.students.forEach(function(s){var r=S.today[s.id];if(!r)return;if(r.status==="present")p++;else if(r.status==="absent")a++;else if(r.status==="late")l++;});
+  $("#stPresent").textContent=AR(p);
+  $("#stAbsent").textContent=AR(a);
+  $("#stLate").textContent=AR(l);
+  $("#stRest").textContent=AR(Math.max(0,S.students.length-p-a-l));
+  var d=new Date();
+  $("#todayLabel").textContent=d.toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"});
+  var rows=S.students.map(function(s){return {s:s,r:S.today[s.id]}}).sort(function(x,y){
+    var order={present:0,late:1,absent:2};
+    var ox=x.r?order[x.r.status]:3, oy=y.r?order[y.r.status]:3;
+    return ox-oy;
+  });
+  $("#todayList").innerHTML=rows.map(function(o){
+    var s=o.s,r=o.r;
+    var pill=r?(r.status==="present"?'<span class="pill ok">حاضر</span>':r.status==="late"?'<span class="pill warn">متأخر '+AR(r.minutes_late)+' د</span>':'<span class="pill bad">غايب</span>'):'<span class="pill gray">لسه</span>';
+    var t=r?new Date(r.checked_at).toLocaleTimeString("ar-EG",{hour:"2-digit",minute:"2-digit"}):"";
+    return '<div class="item"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
+      '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+(t?" · "+t:"")+'</small></span>'+pill+'</div>';
+  }).join("")||'<p class="muted center">مفيش طلاب مسجلين لسه.</p>';
+  renderAlerts();
+}
+
+function renderAlerts(){
+  var out=[];
+  S.students.forEach(function(s){
+    var r=S.today[s.id];
+    if(r&&r.status==="absent") out.push({t:s.name+" — غايب النهارده",red:true});
+    if(r&&r.status==="late"&&r.minutes_late>=15) out.push({t:s.name+" — متأخر "+AR(r.minutes_late)+" دقيقة",red:false});
+  });
+  if(!out.length) out=[{t:"كل الطلاب زي الفل النهارده 👌",red:false}];
+  $("#alertsBox").innerHTML=out.slice(0,5).map(function(a){return '<div class="alert '+(a.red?"red":"")+'"><span>'+(a.red?"⚠️":"🔔")+'</span><span>'+esc(a.t)+'</span></div>'}).join("");
+}
+
+function renderStudents(){
+  var q=($("#studentSearch").value||"").trim();
+  var list=S.students.filter(function(s){return !q||(s.name||"").indexOf(q)>-1||(s.parent_phone||"").indexOf(q)>-1||(s.phone||"").indexOf(q)>-1});
+  $("#studentsList").innerHTML=list.map(function(s){
+    var r=S.today[s.id];
+    var st=r?(r.status==="present"?'<span class="pill ok">حاضر</span>':r.status==="late"?'<span class="pill warn">متأخر</span>':'<span class="pill bad">غايب</span>'):'<span class="pill gray">—</span>';
+    return '<div class="item" data-student="'+s.id+'"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
+      '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · ولي الأمر: '+esc(s.parent_phone||"—")+'</small></span>'+st+'</div>';
+  }).join("")||'<p class="muted center">مفيش نتايج.</p>';
+  $$("#studentsList [data-student]").forEach(function(el){el.addEventListener("click",function(){openStudent(el.dataset.student)})});
+}
+
+/* ---------- student modal ---------- */
+function fillGroups(){
+  $("#groupSelect").innerHTML=S.groups.map(function(g){return '<option value="'+g.id+'">'+esc(g.name)+'</option>'}).join("")||'<option value="">—</option>';
+}
+function renderCustomInputs(values){
+  values=values||{};
+  $("#customFieldsBox").innerHTML=(S.fields||[]).map(function(f){
+    var v=values[f.key]||"";
+    var input=f.type==="textarea"?'<textarea name="cf_'+esc(f.key)+'" rows="2">'+esc(v)+'</textarea>':'<input name="cf_'+esc(f.key)+'" type="'+esc(f.type)+'" value="'+esc(v)+'">';
+    return '<div class="field"><label>'+esc(f.label)+(f.required?" *":"")+'</label>'+input+'</div>';
+  }).join("");
+}
+function openStudent(id){
+  var s=id?studentById(id):null;
+  fillGroups();
+  var f=$("#studentForm");
+  f.reset();
+  $("#studentModalTitle").textContent=s?"بيانات الطالب":"تسجيل طالب جديد";
+  f.id.value=s?s.id:"";
+  if(s){
+    f.name.value=s.name||"";f.father_name.value=s.father_name||"";f.phone.value=s.phone||"";
+    f.parent_phone.value=s.parent_phone||"";f.email.value=s.email||"";f.gender.value=s.gender||"";
+    f.fee.value=s.fee||0;f.notes.value=s.notes||"";
+    if(s.group_id)f.group_id.value=s.group_id;
+  }
+  renderCustomInputs(s?s.custom:{});
+  $("#studentModal").classList.add("open");
+}
+$("#addStudentBtn").addEventListener("click",function(){openStudent(null)});
+$("#addStudentBtn2").addEventListener("click",function(){openStudent(null)});
+$("#studentSearch").addEventListener("input",renderStudents);
+
+$("#studentForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var f=e.target, fd=new FormData(f);
+  var payload={
+    name:(fd.get("name")||"").trim(),
+    father_name:(fd.get("father_name")||"").trim(),
+    phone:(fd.get("phone")||"").trim(),
+    parent_phone:(fd.get("parent_phone")||"").trim(),
+    email:(fd.get("email")||"").trim()||null,
+    gender:fd.get("gender")||null,
+    group_id:fd.get("group_id")||null,
+    fee:Number(fd.get("fee")||0),
+    notes:(fd.get("notes")||"").trim()||null,
+    custom:{}
+  };
+  (S.fields||[]).forEach(function(x){ var v=fd.get("cf_"+x.key); if(v)payload.custom[x.key]=v; });
+  var g=S.groups.filter(function(x){return x.id===payload.group_id})[0];
+  if(g)payload.center_id=g.center_id;
+  var id=fd.get("id");
+  $("#studentSaveBtn").disabled=true;
+  var res;
+  if(id){ res=await sb.from("students").update(payload).eq("id",id).select(); }
+  else { res=await sb.from("students").insert(payload).select(); }
+  $("#studentSaveBtn").disabled=false;
+  if(res.error){ toast("حصلت مشكلة: "+res.error.message); return; }
+  var saved=res.data&&res.data[0];
+  $("#studentModal").classList.remove("open");
+  await loadData(); renderAll();
+  toast(id?"تم تحديث بيانات الطالب":"تم تسجيل الطالب وتوليد الكارت");
+  if(saved&&!id) showQr(saved);
+});
+
+/* ---------- QR ---------- */
+function qrText(code){ return APP_URL+"?s="+code; }
+function showQr(s){
+  $("#qrHolder").innerHTML="";
+  try{
+    var qr=qrcode(0,"M"); qr.addData(qrText(s.code)); qr.make();
+    $("#qrHolder").innerHTML=qr.createSvgTag({cellSize:5,margin:2});
+  }catch(e){ $("#qrHolder").textContent="QR error"; }
+  $("#qrName").textContent=s.name;
+  $("#qrCode").textContent="كود: "+s.code;
+  $("#qrModal").classList.add("open");
+  $("#printQr").onclick=function(){
+    var w=window.open("","_blank");
+    if(!w){toast("المتصفح منع فتح نافذة الطباعة");return}
+    w.document.write('<html dir="rtl"><head><meta charset="utf-8"><title>كارت '+esc(s.name)+'</title><style>body{font-family:sans-serif;text-align:center;padding:40px}svg{width:280px;height:280px}h2{margin:10px 0 0}p{color:#666}</style></head><body><div>'+$("#qrHolder").innerHTML+'</div><h2>'+esc(s.name)+'</h2><p>'+esc(groupName(s.group_id))+'</p><script>window.onload=function(){window.print()}<\/script></body></html>');
+    w.document.close();
+  };
+}
+
+/* ---------- attendance ---------- */
+async function markAttendance(studentId,method){
+  var s=studentById(studentId);
+  if(!s){toast("الطالب مش موجود");return null}
+  var now=new Date();
+  var st=(S.settings&&S.settings.session_time)||"18:00";
+  var parts=st.split(":"); var start=new Date(now); start.setHours(Number(parts[0]||18),Number(parts[1]||0),0,0);
+  var mins=Math.round((now-start)/60000); if(mins<0)mins=0;
+  var status=mins>=5?"late":"present";
+  var payload={student_id:s.id,session_date:todayISO(),status:status,minutes_late:mins,method:method||"qr",recorded_by:S.profile?S.profile.id:null};
+  var rec={id:"local-"+Date.now(),student_id:s.id,session_date:todayISO(),status:status,minutes_late:mins,checked_at:now.toISOString(),method:method||"qr"};
+  if(!navigator.onLine){
+    qPush({type:"attendance",payload:payload});
+    S.today[s.id]=rec; renderHome(); renderStudents();
+    toast("أوفلاين — اتسجل على الجهاز وهيتزامن لما النت يرجع");
+    return rec;
+  }
+  var r=await sb.from("attendance").upsert(payload,{onConflict:"student_id,session_date"}).select();
+  if(r.error){
+    qPush({type:"attendance",payload:payload});
+    S.today[s.id]=rec; renderHome(); renderStudents();
+    toast("مشكلة في الاتصال — اتسجل محليًا وهيتزامن");
+    return rec;
+  }
+  S.today[s.id]=r.data[0];
+  renderHome(); renderStudents();
+  return r.data[0];
+}
+
+/* ---------- scanner ---------- */
+var scanner=null, scanRunning=false;
+async function startScan(){
+  if(scanRunning)return;
+  try{
+    scanner=new Html5Qrcode("qrReader");
+    scanRunning=true;
+    await scanner.start({facingMode:"environment"},{fps:10,qrbox:{width:220,height:220}},async function(decoded){
+      var code=decoded;
+      try{ var u=new URL(decoded); var p=u.searchParams.get("s"); if(p)code=p; }catch(e){}
+      var s=S.students.filter(function(x){return x.code===code})[0];
+      if(!s){ $("#scanResult").innerHTML='<div class="alert red"><span>⚠️</span><span>الكارت مش معروف</span></div>'; return; }
+      await stopScan();
+      var rec=await markAttendance(s.id,"qr");
+      showScanResult(s,rec);
+    },function(){});
+  }catch(e){
+    scanRunning=false;
+    $("#scanResult").innerHTML='<div class="alert red"><span>⚠️</span><span>'+esc(e.message||"الكاميرا مش متاحة")+' — استخدم كتابة الكود تحت.</span></div>';
+  }
+}
+async function stopScan(){
+  try{ if(scanner){ await scanner.stop(); scanner.clear(); } }catch(e){}
+  scanner=null; scanRunning=false;
+}
+function showScanResult(s,rec){
+  if(!s)return;
+  var st=rec&&rec.status==="late"?'<span class="pill warn">متأخر '+AR(rec.minutes_late)+' دقيقة</span>':'<span class="pill ok">حاضر</span>';
+  $("#scanResult").innerHTML='<div class="item"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
+    '<span class="nm"><b>'+esc(s.name)+'</b><small>'+esc(groupName(s.group_id))+' · '+esc(s.parent_phone||"")+'</small></span>'+st+'</div>';
+}
+$("#scanStart").addEventListener("click",startScan);
+$("#scanStop").addEventListener("click",function(){stopScan();toast("اتقفلت الكاميرا")});
+$("#manualBtn").addEventListener("click",async function(){
+  var code=($("#manualCode").value||"").trim();
+  if(!code)return;
+  var s=S.students.filter(function(x){return x.code===code})[0];
+  if(!s){toast("الكود مش معروف");return}
+  var rec=await markAttendance(s.id,"manual");
+  showScanResult(s,rec);
+  $("#manualCode").value="";
+});
+
+/* ---------- reports ---------- */
+var DEFAULT_GREETING="السلام عليكم ورحمة الله وبركاته، إزاي حضرتك عامل إيه";
+var lastReport="", lastReportPhone="";
+function renderReportSelect(){
+  var sel=$("#reportStudent");
+  var cur=sel.value;
+  sel.innerHTML=S.students.map(function(s){return '<option value="'+s.id+'">'+esc(s.name)+'</option>'}).join("")||'<option value="">مفيش طلاب</option>';
+  if(cur)sel.value=cur;
+}
+async function buildReportText(id){
+  var s=studentById(id); if(!s)return null;
+  var att=(await sb.from("attendance").select("*").eq("student_id",id)).data||[];
+  var gr=(await sb.from("grades").select("score,status,assignments(title,kind,max_score)").eq("student_id",id)).data||[];
+  var present=att.filter(function(a){return a.status==="present"}).length;
+  var late=att.filter(function(a){return a.status==="late"}).length;
+  var absent=att.filter(function(a){return a.status==="absent"}).length;
+  var sessions=att.length, attended=present+late;
+  var attPct=sessions?Math.round(attended/sessions*100):0;
+  var latePct=attended?Math.round(late/attended*100):0;
+  var hw=gr.filter(function(g){return (g.assignments||{}).kind!=="exam"});
+  var ex=gr.filter(function(g){return (g.assignments||{}).kind==="exam"});
+  function pct(list){
+    var got=0,max=0;
+    list.forEach(function(g){ var m=Number((g.assignments||{}).max_score||20); max+=m; if(g.score!=null)got+=Number(g.score); });
+    return max?Math.round(got/max*100):null;
+  }
+  var hwPct=pct(hw), exPct=pct(ex);
+  var greet=(S.settings&&S.settings.report_greeting)||DEFAULT_GREETING;
+  var kidLine=s.gender==="female"?"هذه تقرير ابنة حضراتكم":"هذا تقرير ابن حضراتكم";
+  var lines=[];
+  lines.push(greet);
+  lines.push(kidLine+" "+s.name);
+  lines.push("شهر "+new Date().toLocaleDateString("ar-EG",{month:"long",year:"numeric"}));
+  lines.push("");
+  lines.push("الحضور: "+AR(attended)+" من "+AR(sessions)+" حصة ("+AR(attPct)+"%)");
+  lines.push("الغياب: "+AR(absent)+" حصة");
+  lines.push("التأخير: "+AR(late)+" مرة ("+AR(latePct)+"% من الحضور)");
+  if(hwPct!=null)lines.push("الواجبات: "+AR(hwPct)+"%");
+  if(exPct!=null)lines.push("الدرجات: "+AR(exPct)+"%");
+  if(!sessions)lines.push("(لسه مفيش حضور متسجل)");
+  var center=(S.centers.filter(function(c){return c.id===s.center_id})[0]||{}).name||"";
+  if(center)lines.push(""); if(center)lines.push("— "+center);
+  return {text:lines.join("\n"),phone:s.parent_phone,name:s.name};
+}
+$("#buildReport").addEventListener("click",async function(){
+  var id=$("#reportStudent").value;
+  $("#reportBox").textContent="بيتحسب…";
+  var r=await buildReportText(id);
+  if(!r){$("#reportBox").textContent="اختار طالب.";return}
+  lastReport=r.text; lastReportPhone=r.phone;
+  $("#reportBox").textContent=r.text;
+});
+function waPhone(p){
+  var d=String(p||"").replace(/[^0-9]/g,"");
+  if(d.indexOf("00")===0)d=d.slice(2);
+  if(d.charAt(0)==="0")d="20"+d.slice(1);
+  return d;
+}
+$("#sendWa").addEventListener("click",async function(){
+  var id=$("#reportStudent").value;
+  if(!lastReport){ var r=await buildReportText(id); if(!r)return; lastReport=r.text; lastReportPhone=r.phone; $("#reportBox").textContent=r.text; }
+  var phone=waPhone(lastReportPhone);
+  if(!phone){toast("مفيش رقم ولي أمر متسجل");return}
+  window.open("https://wa.me/"+phone+"?text="+encodeURIComponent(lastReport),"_blank");
+  toast("واتساب فتح بالرسالة — دوس إرسال");
+});
+
+/* ---------- payments ---------- */
+var payCache={};
+async function renderPayments(){
+  var box=$("#paymentsBox");
+  $("#payPeriod").textContent=monthISO();
+  if(!canPay()){ box.innerHTML=""; return; }
+  var r=await sb.from("payments").select("*").eq("period",monthISO());
+  payCache={}; (r.data||[]).forEach(function(p){payCache[p.student_id]=p});
+  var rows=S.students.map(function(s){
+    var p=payCache[s.id];
+    var paid=p&&p.paid;
+    return '<div class="item"><span class="avatar" style="background:'+colorFor(s.id)+'">'+esc(initials(s.name))+'</span>'+
+      '<span class="nm"><b>'+esc(s.name)+'</b><small>'+AR(s.fee||0)+' ج · '+esc(groupName(s.group_id))+'</small></span>'+
+      '<button class="btn btn-sm '+(paid?"btn-ghost":"btn-out")+'" data-pay="'+s.id+'">'+(paid?"دفع ✓":"لسه")+'</button></div>';
+  }).join("");
+  box.innerHTML=rows||'<p class="muted">مفيش طلاب.</p>';
+  $$("#paymentsBox [data-pay]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var id=b.dataset.pay, s=studentById(id);
+      var p=payCache[id], paid=!(p&&p.paid);
+      var payload={student_id:id,period:monthISO(),amount:Number(s.fee||0),paid:paid,paid_at:paid?new Date().toISOString():null,recorded_by:S.profile.id};
+      if(!navigator.onLine){ qPush({type:"payment",payload:payload}); toast("أوفلاين — اتسجل محليًا"); }
+      else { var rr=await sb.from("payments").upsert(payload,{onConflict:"student_id,period"}); if(rr.error){toast(rr.error.message);return} }
+      payCache[id]=payload; renderPayments(); toast(paid?"اتسجل الدفع":"اتشال الدفع");
+    });
+  });
+}
+
+/* ---------- revenue ---------- */
+async function renderRevenue(){
+  if(!isOwner())return;
+  var r=await sb.rpc("revenue_summary");
+  var rows=r.data||[];
+  var total=rows.reduce(function(a,x){return a+Number(x.collected||0)},0);
+  $("#revenueBox").innerHTML=rows.map(function(x){
+    return '<div class="item"><span class="nm"><b>'+esc(x.center_name)+'</b><small>'+AR(x.students)+' طالب · متأخر '+AR(x.due)+' ج</small></span><b style="color:var(--purple)">'+AR(x.collected)+' ج</b></div>';
+  }).join("")+'<div class="item" style="background:#F5F0FF"><span class="nm"><b>الإجمالي</b></span><b>'+AR(total)+' ج</b></div>';
+}
+
+/* ---------- more / settings ---------- */
+async function renderMore(){
+  renderPayments();
+  renderRevenue();
+  if(isOwner()){
+    if(!S.settings){ var st=await sb.from("app_settings").select("*").eq("id",1).maybeSingle(); S.settings=st.data||null; }
+    if(S.settings){
+      $("#inviteCode").value=S.settings.invite_code||"";
+      $("#sessionTime").value=S.settings.session_time||"18:00";
+      $("#greeting").value=S.settings.report_greeting||DEFAULT_GREETING;
+    }
+    renderFields();
+  }
+}
+$("#copyInvite").addEventListener("click",function(){
+  var v=$("#inviteCode").value;
+  try{ navigator.clipboard.writeText(v); toast("اتنسخ") }catch(e){ toast(v) }
+});
+$("#saveSettings").addEventListener("click",async function(){
+  var payload={session_time:$("#sessionTime").value||"18:00",report_greeting:$("#greeting").value||DEFAULT_GREETING};
+  var r=await sb.from("app_settings").update(payload).eq("id",1);
+  if(r.error){toast(r.error.message);return}
+  if(S.settings){S.settings.session_time=payload.session_time;S.settings.report_greeting=payload.report_greeting;}
+  toast("اتحفظت الإعدادات");
+});
+function renderFields(){
+  $("#fieldsBox").innerHTML=(S.fields||[]).map(function(f){
+    return '<div class="item"><span class="nm"><b>'+esc(f.label)+'</b><small>'+esc(f.type)+(f.required?" · مطلوب":"")+'</small></span><button class="btn btn-sm btn-danger" data-delfield="'+f.id+'">حذف</button></div>';
+  }).join("")||'<p class="muted">مفيش حقول إضافية.</p>';
+  $$("#fieldsBox [data-delfield]").forEach(function(b){
+    b.addEventListener("click",async function(){
+      var r=await sb.from("student_fields").delete().eq("id",b.dataset.delfield);
+      if(r.error){toast(r.error.message);return}
+      S.fields=S.fields.filter(function(f){return f.id!==b.dataset.delfield});
+      renderFields(); toast("اتحذف الحقل");
+    });
+  });
+}
+$("#addFieldBtn").addEventListener("click",function(){ $("#fieldModal").classList.add("open") });
+$("#fieldForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var fd=new FormData(e.target);
+  var label=(fd.get("label")||"").trim();
+  if(!label)return;
+  var key="cf_"+Date.now().toString(36);
+  var payload={key:key,label:label,type:fd.get("type"),required:fd.get("required")==="true",sort:100+(S.fields||[]).length};
+  var r=await sb.from("student_fields").insert(payload).select();
+  if(r.error){toast(r.error.message);return}
+  S.fields.push(r.data[0]);
+  $("#fieldModal").classList.remove("open");
+  e.target.reset(); renderFields(); toast("اتضاف الحقل — هيظهر في فورم الطالب");
+});
+
+$("#refreshBtn").addEventListener("click",async function(){ await loadData(); renderAll(); toast("اتحدّث") });
+
+/* ---------- deep link: QR URL ---------- */
+async function handleDeepLink(){
+  var params=new URLSearchParams(location.search);
+  var code=params.get("s");
+  if(!code)return;
+  var s=S.students.filter(function(x){return x.code===code})[0];
+  history.replaceState({},"",location.pathname);
+  if(!s){toast("الكارت مش معروف");return}
+  var rec=await markAttendance(s.id,"qr");
+  showScanResult(s,rec);
+  var v=document.querySelector('[data-view="scan"]');
+  $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view==="scan")});
+  $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go==="scan")});
+  toast("تم تسجيل حضور "+s.name);
+}
+
+/* ---------- boot ---------- */
+(async function(){
+  sb.auth.onAuthStateChange(function(ev){
+    if(ev==="SIGNED_OUT"){S.profile=null;showAuth()}
+  });
+  var sess=await sb.auth.getSession();
+  if(sess.data.session){ await boot(); await handleDeepLink(); }
+  else {
+    showAuth();
+    var params=new URLSearchParams(location.search);
+    if(params.get("s")) authMsg("ادخل الأول عشان يتسجل حضور الكارت ده.","ok");
+  }
+})();
+})();
+</script>
+</body>
+</html>
