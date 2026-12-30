@@ -316,7 +316,7 @@ function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("show");clea
 function colorFor(id){var s=0;for(var i=0;i<String(id).length;i++)s+=String(id).charCodeAt(i);return PALETTE[s%PALETTE.length]}
 function initials(n){return (n||"?").trim().charAt(0)}
 function isOwner(){return S.profile&&S.profile.role==="owner"}
-function canPay(){return S.profile&&(S.profile.role==="owner"||S.profile.role==="assistant")}
+function canPay(){return isOwner()}
 function groupName(id){var g=S.groups.filter(function(x){return x.id===id})[0];return g?g.name:"—"}
 function studentById(id){return S.students.filter(function(x){return x.id===id})[0]}
 
