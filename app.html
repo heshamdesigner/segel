@@ -586,7 +586,10 @@ $("#loginForm").addEventListener("submit",async function(e){
   var email=uname.indexOf("@")>-1?uname:null;
   if(!email){
     var lr=await sb.rpc("login_email",{uname:uname});
-    if(!lr.error) email=lr.data||null;
+    if(lr.error){
+      var m=String(lr.error.message||"");
+      if(m.indexOf("too_many")>-1){ authMsg("محاولات كتير — استنى ٣ دقايق وجرب تاني"); return; }
+    } else { email=lr.data||null; }
   }
   if(!email){
     att.n=(att.n||0)+1;
@@ -1547,11 +1550,23 @@ async function renderTeachers(){
     return '<div class="item"><span class="avatar" style="background:'+colorFor(t.id)+'">'+esc(initials(t.name))+'</span>'+
       '<span class="nm"><b>'+esc(t.name)+'</b><small>'+esc(t.username||"")+' · '+esc(t.phone||"—")+(t.active===false?" · موقوف":"")+'</small></span>'+
       '<button class="btn btn-sm btn-ghost" data-twa="'+t.id+'">واتساب</button>'+
+      '<button class="btn btn-sm btn-out" data-tpass="'+t.id+'">باسورد جديد</button>'+
       '<button class="btn btn-sm btn-danger" data-tdel="'+t.id+'">مسح</button></div>';
   }).join("")||'<p class="muted center">مفيش مدرسين لسه.</p>';
   $$("#teachersList [data-twa]").forEach(function(b){b.addEventListener("click",function(){
     var t=rows.filter(function(x){return x.id===b.dataset.twa})[0]; if(!t)return;
     openWa(t.phone,teacherMsg(t,null));
+  })});
+  $$("#teachersList [data-tpass]").forEach(function(b){b.addEventListener("click",async function(){
+    var t=rows.filter(function(x){return x.id===b.dataset.tpass})[0]; if(!t)return;
+    var np=window.prompt("باسورد جديد للمدرس «"+t.name+"» (٦ حروف أو أرقام على الأقل):","");
+    if(np===null)return;
+    np=String(np).trim();
+    if(np.length<6){toast("الباسورد قصير — ٦ على الأقل");return}
+    var r=await sb.rpc("set_tpass",{tid:t.id,np:np});
+    if(r.error){toast(r.error.message);return}
+    openWa(t.phone,teacherMsg(t,np));
+    toast("اتغير الباسورد — واتساب فتح بالبيانات الجديدة");
   })});
   $$("#teachersList [data-tdel]").forEach(function(b){b.addEventListener("click",async function(){
     var t=rows.filter(function(x){return x.id===b.dataset.tdel})[0]; if(!t)return;
