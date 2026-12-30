@@ -159,7 +159,10 @@ main{padding:14px 0 92px}
       <section class="view on" data-view="home">
         <div class="row between" style="margin:6px 0 12px">
           <div><h2 style="font-size:20px" id="homeTitle">النهارده</h2><p class="muted" id="todayLabel">—</p></div>
-          <button class="btn btn-primary btn-sm" data-go="scan">امسح كارت</button>
+          <div class="row" style="gap:6px">
+            <button class="btn btn-primary btn-sm" data-go="scan">امسح كارت</button>
+            <button class="btn btn-out btn-sm hidden" id="goTeachers">المدرسين</button>
+          </div>
         </div>
         <div class="stat-grid">
           <div class="stat ok"><div class="k">حاضر</div><div class="v" id="stPresent">٠</div></div>
@@ -660,6 +663,7 @@ async function boot(){
   $("#whoName").textContent=S.profile.full_name||u.email;
   $("#whoRole").textContent={owner:"مالك السنتر",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"";
   $("#accInfo").textContent=(u.email||"")+" · "+({owner:"مالك",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"");
+  if(isOwner())$("#goTeachers").classList.remove("hidden");
   if(S.profile.role==="teacher")$("#homeTitle").textContent="سجل حضور وغياب — "+(S.profile.full_name||"");
   $("#revenueCard").classList.toggle("hidden",!isOwner());
   $("#settingsCard").classList.toggle("hidden",!isOwner());
@@ -1598,6 +1602,12 @@ $("#exportBtn").addEventListener("click",async function(){
     toast("اتنزلت النسخة الاحتياطية");
   }catch(e){ toast("حصلت مشكلة في التصدير"); }
   btn.disabled=false; btn.textContent="تصدير نسخة احتياطية (JSON)";
+});
+$("#goTeachers").addEventListener("click",function(){
+  $$(".view").forEach(function(x){x.classList.toggle("on",x.dataset.view==="more")});
+  $$("#bottomNav button").forEach(function(x){x.classList.toggle("on",x.dataset.go==="more")});
+  renderMore();
+  setTimeout(function(){ var c=$("#teachersCard"); if(c)c.scrollIntoView({behavior:"smooth",block:"start"}); },400);
 });
 $("#addTeacher").addEventListener("click",async function(){
   var name=($("#tName").value||"").trim(), phone=($("#tPhone").value||"").trim(), pass=($("#tPass").value||"").trim();
