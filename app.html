@@ -657,7 +657,7 @@ async function boot(){
   $("#whoName").textContent=S.profile.full_name||u.email;
   $("#whoRole").textContent={owner:"مالك السنتر",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"";
   $("#accInfo").textContent=(u.email||"")+" · "+({owner:"مالك",teacher:"مدرس",assistant:"مساعد"}[S.profile.role]||"");
-  if(S.profile.role==="teacher")$("#homeTitle").textContent="سجل حضور وغياب الخاص بمستر "+(S.profile.full_name||"");
+  if(S.profile.role==="teacher")$("#homeTitle").textContent="سجل حضور وغياب — "+(S.profile.full_name||"");
   $("#revenueCard").classList.toggle("hidden",!isOwner());
   $("#settingsCard").classList.toggle("hidden",!isOwner());
   $("#paymentsBox").parentElement.classList.toggle("hidden",!canPay());
