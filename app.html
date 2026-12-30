@@ -895,6 +895,8 @@ async function markAttendance(studentId,method){
   var r=await sb.from("attendance").upsert(payload,{onConflict:"student_id,session_date"}).select();
   if(r.error){ toast("حصلت مشكلة: "+r.error.message); return null; }
   S.today[s.id]=r.data[0];
+  S.attAll=(S.attAll||[]).filter(function(x){return !(x.student_id===s.id&&x.session_date===payload.session_date)});
+  S.attAll.push(r.data[0]);
   renderHome(); renderStudents();
   return r.data[0];
 }
