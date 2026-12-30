@@ -390,6 +390,8 @@ main{padding:14px 0 92px}
         <div class="card" style="margin-top:12px">
           <h3 style="font-size:16px">الحساب</h3>
           <p class="muted" id="accInfo" style="margin-top:6px">—</p>
+          <div class="field" style="margin-top:10px"><label>باسورد جديد (لحسابك إنت)</label><input id="myPass" type="password" placeholder="٦ حروف أو أرقام على الأقل"></div>
+          <button class="btn btn-out btn-sm" id="changePass">تغيير الباسورد</button>
         </div>
       </section>
     </div>
@@ -1526,8 +1528,14 @@ $("#spToggle").addEventListener("click",async function(){
 });
 
 /* ---------- teachers (owner only) ---------- */
-function teacherMsg(t){
-  return ["بيانات الدخول على سِجل","","اليوزر: "+(t.username||""),"أو رقم التليفون: "+(t.phone||""),"الباسورد: "+(t.password||""),"","اللينك: "+APP_URL,"بعد الدخول هتلاقي مجموعاتك وطلابك وحضورك بس."].join("\n");
+function teacherMsg(t,pass){
+  var l=["بيانات الدخول على سِجل","","اليوزر: "+(t.username||""),"أو رقم التليفون: "+(t.phone||"")];
+  if(pass)l.push("الباسورد: "+pass);
+  else l.push("الباسورد: اللي إنت عيّنته للمدرس (مش محفوظ عندنا للأمان — لو نسيه، المدرس يقدر يغيّره من «الحساب» بعد الدخول).");
+  l.push("");
+  l.push("اللينك: "+APP_URL);
+  l.push("بعد الدخول هتلاقي مجموعاتك وطلابك وحضورك بس.");
+  return l.join("\n");
 }
 async function renderTeachers(){
   if(!isOwner())return;
@@ -1543,7 +1551,7 @@ async function renderTeachers(){
   }).join("")||'<p class="muted center">مفيش مدرسين لسه.</p>';
   $$("#teachersList [data-twa]").forEach(function(b){b.addEventListener("click",function(){
     var t=rows.filter(function(x){return x.id===b.dataset.twa})[0]; if(!t)return;
-    openWa(t.phone,teacherMsg(t));
+    openWa(t.phone,teacherMsg(t,null));
   })});
   $$("#teachersList [data-tdel]").forEach(function(b){b.addEventListener("click",async function(){
     var t=rows.filter(function(x){return x.id===b.dataset.tdel})[0]; if(!t)return;
@@ -1554,6 +1562,14 @@ async function renderTeachers(){
     renderTeachers(); toast("اتمسح حساب المدرس");
   })});
 }
+$("#changePass").addEventListener("click",async function(){
+  var v=($("#myPass").value||"").trim();
+  if(v.length<6){toast("الباسورد ٦ حروف أو أرقام على الأقل");return}
+  var r=await sb.auth.updateUser({password:v});
+  if(r.error){toast(r.error.message);return}
+  $("#myPass").value="";
+  toast("اتغير الباسورد — استخدمه في الدخول الجاي");
+});
 $("#exportBtn").addEventListener("click",async function(){
   var btn=this; btn.disabled=true; btn.textContent="بنجهّز الملف…";
   try{
@@ -1580,12 +1596,15 @@ $("#addTeacher").addEventListener("click",async function(){
   var uid=(su.data&&su.data.user&&su.data.user.id)||null;
   try{ await tmp.auth.signOut(); }catch(e){}
   if(!uid){toast("مشكلة في إنشاء الحساب");return}
-  var ins=await sb.from("teachers").insert({id:uid,owner_id:S.profile.id,name:name,username:name.toLowerCase(),phone:phone,email:email,password:pass}).select();
+  var ins=await sb.from("teachers").insert({id:uid,owner_id:S.profile.id,name:name,username:name.toLowerCase(),phone:phone,email:email}).select();
   if(ins.error){toast(ins.error.message);return}
   var pr=await sb.from("profiles").upsert({id:uid,role:"teacher",full_name:name});
   if(pr.error){toast(pr.error.message);return}
   $("#tName").value="";$("#tPhone").value="";$("#tPass").value="";
-  renderTeachers(); toast("اتضاف المدرس — ابعتله البيانات من زرار واتساب");
+  renderTeachers();
+  var t={name:name,username:name.toLowerCase(),phone:phone};
+  openWa(phone,teacherMsg(t,pass));
+  toast("اتضاف المدرس — واتساب فتح بالبيانات جاهزة");
 });
 
 /* ---------- more / settings ---------- */
